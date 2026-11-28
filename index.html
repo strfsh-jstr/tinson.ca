@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tinson Chen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..800;1,400..800&family=Inter+Tight:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top" id="top">
+  <div class="in">
+    <div class="nn"><a class="navname title" href="#top" data-pop="portrait">Tinson Chen</a>
+    <figure class="pop" id="pop-portrait">
+      <div class="ph" role="img" aria-label="Headshot placeholder" style="width:200px;aspect-ratio:4/5">
+        <svg aria-hidden="true" width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="12" cy="8.5" r="4"/><path d="M4 21c0-4.6 3.6-7.4 8-7.4s8 2.8 8 7.4"/></svg>Headshot
+      </div>
+      <figcaption class="cap">Tinson Chen, Edinburgh.</figcaption>
+    </figure></div>
+    <a class="brand" href="#top" aria-label="Tinson Chen, back to top"><img src="logo.svg" class="tlogo" width="58" height="58" alt="" aria-hidden="true"></a>
+    <nav class="nav" aria-label="Primary"><a href="#cv">Experience</a><a href="#projects">Projects</a><a href="#contact">Contact</a></nav>
+  </div>
+</header>
+
+<main>
+
+<section class="mapbox" id="map" aria-label="Interests">
+  <div class="fig"><svg id="g" role="group" aria-label="Map of interests. Tinson at the centre, linked to technology, language, governance, foundations and food. Select a hollow field to show its topics"><g id="edges"></g><g id="nodes"></g></svg></div>
+</section>
+
+<section class="row" style="padding-top:56px" aria-label="Introduction">
+  <div class="main body">
+    <p>Tinson studies how AI agents talk to each other, and what happens when their language drifts out of our reach.</p>
+    <p>The other half of the work is policy: the working definitions that would give a right to an explanation some meaning in multi-agent systems. Trained in computer science, linguistics and public policy at McMaster; now organising with AI Safety Hub Edinburgh.</p>
+    <div class="links" id="contact">
+      <a href="mailto:strfshjstr@gmail.com" target="_blank" rel="noopener" class="cta">Email</a><a href="https://substack.com/@strfshjstr" target="_blank" rel="noopener">Substack ↗</a><a href="https://www.linkedin.com/in/tinsonchen/" target="_blank" rel="noopener">LinkedIn ↗</a><a href="https://github.com/strfsh-jstr" target="_blank" rel="noopener">GitHub ↗</a>
+    </div>
+  </div>
+  <!-- Footnotes: after a sentence add
+         <button type="button" class="fn" data-pop="fn1" aria-label="Note 1">1</button>
+       and in the same row, beside .main, add
+         <aside class="side" aria-label="Notes"><p class="note pop" id="pop-fn1"><b>1</b>Note text.</p></aside>
+       Give each later note in a row a top offset, e.g. style="top:64px". The styles and the pop-out script are kept. -->
+</section>
+
+<section id="cv" aria-labelledby="cv-title">
+  <div class="row" style="padding-top:104px">
+    <div class="main">
+      <div class="sechead"><h2 id="cv-title" class="title">Experience</h2><a href="#">Resume</a></div>
+      <h3 class="lbl">Education</h3>
+      <div class="entry"><span class="when">2024</span><div><div class="what">Master of Public Policy</div><div class="where">McMaster University</div></div></div>
+      <div class="entry"><span class="when">2023</span><div><div class="what">Arts &amp; Science and Computer Science, minor in Linguistics</div><div class="where">McMaster University · summa cum laude</div></div></div>
+    </div>
+  </div>
+  <div class="row group">
+    <div class="main">
+      <h3 class="lbl">Roles</h3>
+      <div class="entry"><span class="when">2025–</span><div><div class="what">Organiser, AI Safety Hub Edinburgh</div></div></div>
+      <div class="entry"><span class="when">2021–23</span><div><div class="what">VP Engagement, McMaster AI Society</div></div></div>
+      <div class="entry"><span class="when">2019–23</span><div><div class="what">President, Society of Arts &amp; Science Students</div></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="projects" aria-labelledby="projects-title">
+  <div class="row" style="padding-top:104px">
+    <div class="main"><h2 id="projects-title" class="title">Projects</h2></div>
+  </div>
+  <div id="plist"></div>
+</section>
+</main>
+
+<footer id="foot" class="foot">
+  <div class="fin">
+    <span class="fspace" aria-hidden="true"></span>
+    <a href="#top" class="fhome" aria-label="Back to top"><img src="logo.svg" class="tlogo" width="58" height="58" alt="" aria-hidden="true"></a>
+    <nav class="fcol fnav" aria-label="Sections"><a href="#cv">Experience</a><a href="#projects">Projects</a><a href="#contact">Contact</a></nav>
+  </div>
+</footer>
+
+<script src="script.js" defer></script>
+</body>
+</html>
