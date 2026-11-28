@@ -115,7 +115,7 @@ const shape=o=>o.k==="core"?`<path class="sh" d="${star(17)}"/>`:o.k==="branch"?
 gE.innerHTML=edges.map((e,i)=>`<path class="e t-${e.t}" id="e${i}"/>`).join("");
 nodes.forEach(o=>o.ly=o.k==="core"?38:o.k==="branch"?32:25);
 gN.innerHTML=nodes.map(o=>{const has=o.k==="branch"&&o.kids.length;
-  return `<g class="n k-${o.k}${has?" has":""}" data-id="${o.id}" tabindex="0" role="button" aria-label="${esc(o.k==="core"?"Tinson: highlight fields":o.n+(has?": show topics":""))}"${has?' aria-expanded="false"':""}><g class="rot">${shape(o)}</g><text class="lb" y="${o.ly}">${esc(o.n)}</text><line class="ul" y1="${o.ly+4}" y2="${o.ly+4}"/></g>`}).join("");
+  return `<g class="n k-${o.k}${has?" has":""}" data-id="${o.id}"${o.k==="core"?' data-pop="portrait"':""} tabindex="0" role="button" aria-label="${esc(o.k==="core"?"Tinson: highlight fields":o.n+(has?": show topics":""))}"${has?' aria-expanded="false"':""}><g class="rot">${shape(o)}</g><text class="lb" y="${o.ly}">${esc(o.n)}</text><line class="ul" y1="${o.ly+4}" y2="${o.ly+4}"/></g>`}).join("");
 const eP=edges.map((e,i)=>document.getElementById("e"+i));
 const nG=nodes.map(o=>{const g=gN.querySelector(`[data-id="${o.id}"]`);return[g,g.querySelector(".rot"),g.querySelector(".mk"),g.querySelector(".lb"),g.querySelector(".ul")]});
 let FA=RM?0:2,FS=1;let T=0;
@@ -145,9 +145,12 @@ const sync=()=>{nodes.forEach((o,i)=>{if(o.k!=="branch")return;if(o.kids.length)
   edges.forEach((e,i)=>{if(e.t==="l")eP[i].classList.toggle("ghost",!pinned.has(e.a.id))});
   render()};
 const groupOf=o=>o.k==="branch"?o:o.k==="leaf"?o.p:null;
-gN.addEventListener("pointerover",ev=>{if(ev.pointerType!=="mouse")return;const g=ev.target.closest(".n");if(!g)return;const b=groupOf(byId[g.dataset.id]);clearTimeout(hoverT);if(b&&hoverB!==b){hoverB=b;sync()}});
+gN.addEventListener("pointerover",ev=>{if(ev.pointerType!=="mouse")return;const g=ev.target.closest(".n");if(!g)return;if(g.dataset.id==="me")setPop("portrait",true,g);const b=groupOf(byId[g.dataset.id]);clearTimeout(hoverT);if(b&&hoverB!==b){hoverB=b;sync()}});
 gN.addEventListener("pointerout",ev=>{if(ev.pointerType!=="mouse")return;const to=ev.relatedTarget&&ev.relatedTarget.closest?ev.relatedTarget.closest(".n"):null;
-  if(to&&hoverB&&groupOf(byId[to.dataset.id])===hoverB)return;if(drag)return;hoverB=null;sync()});
+  const from=ev.target.closest(".n");if(from&&from.dataset.id==="me"&&to!==from)setPop("portrait",false);if(to&&hoverB&&groupOf(byId[to.dataset.id])===hoverB)return;if(drag)return;hoverB=null;sync()});
+const coreEl=nG[nodes.indexOf(core)][0];
+coreEl.addEventListener("focus",()=>{if(coreEl.matches(":focus-visible"))setPop("portrait",true,coreEl)});
+coreEl.addEventListener("blur",()=>setPop("portrait",false));
 /* clicking highlights without moving anything. A closed field opens; an open field closes only if it is already the highlighted node */
 const activate=o=>{
   let moved=false;
@@ -159,7 +162,7 @@ svg.addEventListener("pointerdown",ev=>{const g=ev.target.closest(".n");if(!g){s
   P={x:ev.clientX,y:ev.clientY,moved:false,node:o,ox:o.x-wx,oy:o.y-wy};try{svg.setPointerCapture(ev.pointerId)}catch(_){}});
 svg.addEventListener("pointermove",ev=>{if(!P)return;if(Math.hypot(ev.clientX-P.x,ev.clientY-P.y)>4)P.moved=true;if(!P.moved)return;
   drag=P.node;const[wx,wy]=toW(ev.clientX,ev.clientY);const nx=wx+P.ox,ny=wy+P.oy;drag.vx=nx-drag.x;drag.vy=ny-drag.y;drag.x=nx;drag.y=ny;kick()});
-const up=ev=>{if(!P)return;if(!P.moved)activate(P.node);
+const up=ev=>{if(!P)return;if(!P.moved){if(P.node.k==="core"&&ev.pointerType!=="mouse"){const p=document.getElementById("pop-portrait");setPop("portrait",!p.classList.contains("on"),nG[nodes.indexOf(core)][0])}activate(P.node)}
   if(drag){drag=null;kick();
     /* a drag can end away from the field it started on: close that field's hover preview right away */
     const el=ev&&ev.pointerType==="mouse"?document.elementFromPoint(ev.clientX,ev.clientY):null,g=el&&el.closest?el.closest(".n"):null;
