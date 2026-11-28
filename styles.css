@@ -63,7 +63,7 @@ a:hover{text-decoration-color:var(--red);text-decoration-thickness:2px}
 #g{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible;touch-action:none;user-select:none}
 .e{fill:none;stroke:var(--ink);stroke-width:1;vector-effect:non-scaling-stroke;transition:opacity .2s}
 .e.t-b{stroke:var(--blue);stroke-width:1.6}
-.n{cursor:grab;outline:none;transition:opacity .2s}
+.n{cursor:grab;outline:none;transition:opacity .2s;touch-action:none}
 .n .sh{fill:var(--bg);stroke:var(--ink);stroke-width:1.2;vector-effect:non-scaling-stroke}
 .n.k-branch .sh{fill:var(--blue);stroke:var(--blue)}
 .n.k-core .sh{fill:var(--red);stroke:var(--red)}
@@ -134,8 +134,8 @@ h2{margin:0;font:var(--t-display)}
 .mapbox{padding:0 20px}
 }
 @media (max-width:760px){
-.fig{height:auto;overflow-x:auto;margin:0 -20px;padding:0 20px}
-#g{position:static;width:640px;height:440px;touch-action:pan-x pan-y}
+.fig{height:auto;overflow:visible;margin:0;padding:0}
+#g{position:static;width:100%;height:auto;max-width:640px;margin:0 auto;touch-action:pan-y}
 :root{--t-display:500 44px/1 var(--serif)}
 .top .in{padding:6px 20px}
 }
