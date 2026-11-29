@@ -6,7 +6,7 @@
 <title>Tinson Chen</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..800;1,400..800&family=Inter+Tight:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400..800&family=IBM+Plex+Mono:ital,wght@1,400&family=Inter+Tight:ital,wght@0,400;0,500;0,600;1,400&display=swap">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -14,12 +14,10 @@
   <div class="in">
     <div class="nn"><a class="navname title" href="#top" data-pop="portrait">Tinson Chen</a>
     <figure class="pop" id="pop-portrait">
-      <div class="ph" role="img" aria-label="Headshot placeholder" style="width:200px;aspect-ratio:4/5">
-        <svg aria-hidden="true" width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="12" cy="8.5" r="4"/><path d="M4 21c0-4.6 3.6-7.4 8-7.4s8 2.8 8 7.4"/></svg>Headshot
-      </div>
+      <img src="media/profile.jpg" width="200" height="250" alt="Tinson Chen smiling outdoors in a dark jacket, long dark hair and round glasses, with snow-capped hills behind" style="display:block;width:200px;height:auto">
       <figcaption class="cap">Tinson Chen: generalist, technologist, wonk.</figcaption>
     </figure></div>
-    <a class="brand" href="#top" aria-label="Tinson Chen, back to top"><img src="logo.svg" class="tlogo" width="58" height="58" alt="" aria-hidden="true"></a>
+    <a class="brand" href="#top" aria-label="Tinson Chen, back to top"><img src="media/logo.svg" class="tlogo" width="58" height="58" alt="" aria-hidden="true"></a>
     <nav class="nav" aria-label="Primary"><a href="#cv">Experience</a><a href="#projects">Projects</a><a href="#contact">Contact</a></nav>
   </div>
 </header>
@@ -27,17 +25,38 @@
 <main>
 
 <section class="mapbox" id="map" aria-label="Interests">
-  <div class="fig"><svg id="g" role="group" aria-label="Map of interests. Tinson at the centre, linked to technology, language, governance, foundations and food. Select a hollow field to show its topics"><g id="edges"></g><g id="nodes"></g></svg></div>
+  <div class="fig"><svg id="g" role="group" aria-label="Map of interests. Tinson at the centre, linked to technology, language, governance, foundations and culture. Select a field to show its topics"><g id="edges"></g><g id="nodes"></g></svg><button type="button" class="mapreset" id="mapreset" aria-label="Reset map: close all open fields and topics"><span aria-hidden="true">↺</span></button></div>
 </section>
 
 <section class="row" style="padding-top:56px" aria-label="Introduction">
   <div class="main body">
-    <p><button type="button" class="anchor" data-pop="portrait" aria-label="Tinson Chen, show portrait">Tinson</button> studies how AI agents talk to each other, and what happens when their language drifts out of our reach.</p>
-    <p>The other half of the work is policy: the working definitions that would give a right to an explanation some meaning in multi-agent systems. Trained in computer science, linguistics and public policy at McMaster; now organising with AI Safety Hub Edinburgh.</p>
+    <p>This is the webpage of <button type="button" class="anchor" data-pop="me" aria-label="Tinson Chen, show portrait">Tinson Chen</button>. I was born too late to be a cyberneticist so I usually say that I am interested in language, policy, and AI. Currently, I am researching how language and culture evolves in AI swarms. If you are a member
+    of such a swarm, I would love to hear your feedback.</p>
+    <p>Originally from Canada, I am now based in <button type="button" class="anchor" data-pop="time" aria-label="Edinburgh, UK: show the local time there">Edinburgh, UK</button>. Below you can find links to my contact information, CV, and projects.</p>
     <div class="links" id="contact">
       <a href="mailto:strfshjstr@gmail.com" target="_blank" rel="noopener" class="cta">Email</a><a href="https://substack.com/@strfshjstr" target="_blank" rel="noopener">Substack ↗</a><a href="https://www.linkedin.com/in/tinsonchen/" target="_blank" rel="noopener">LinkedIn ↗</a><a href="https://github.com/strfsh-jstr" target="_blank" rel="noopener">GitHub ↗</a>
     </div>
   </div>
+  <aside class="side" aria-label="Pictures"><figure class="pop" id="pop-me">
+    <img src="media/profile.jpg" width="200" height="250" alt="Tinson Chen smiling outdoors in a dark jacket, long dark hair and round glasses, with snow-capped hills behind" style="display:block;width:200px;height:auto">
+    <figcaption class="cap">Tinson Chen: generalist, technologist, wonk.</figcaption>
+  </figure>
+  <figure class="pop" id="pop-wit">
+    <img src="media/wittgenstein.jpg" width="200" height="275" alt="Black-and-white film still: a man in braces and a belt stands with white bat-like wings spread behind him, holding a cable in each hand" style="display:block;width:200px;height:auto">
+    <figcaption class="cap">Wittgenstein (1993) by Derek Jarman</figcaption>
+  </figure>
+  <figure class="pop clock" id="pop-time">
+    <div class="clk"><span class="clk-t"><span class="clk-h">--</span>:<span class="clk-m">--</span></span><span class="clk-s">:--</span> <span class="clk-z"></span></div>
+    <figcaption class="cap"><span class="clk-d"></span><br><span class="clk-rel"></span></figcaption>
+  </figure>
+  <figure class="pop" id="pop-flag">
+    <img src="media/black-flag.jpg" width="240" height="176" alt="Dark painting of strange grey flying machines, part aircraft and part furniture, drifting over a flat darkened landscape" style="display:block;width:240px;height:auto">
+    <figcaption class="cap">Le Drapeau noir (1937), René Magritte</figcaption>
+  </figure>
+  <figure class="pop" id="pop-babel">
+    <img src="media/babel.jpg" width="240" height="176" alt="Painting of a vast unfinished tower spiralling into the clouds above a harbour city, with a king and labourers in the foreground" style="display:block;width:240px;height:auto">
+    <figcaption class="cap">The Tower of Babel (1563), Pieter Bruegel the Elder</figcaption>
+  </figure></aside>
   <!-- Footnotes: after a sentence add
          <button type="button" class="fn" data-pop="fn1" aria-label="Note 1">1</button>
        and in the same row, beside .main, add
@@ -48,18 +67,18 @@
 <section id="cv" aria-labelledby="cv-title">
   <div class="row" style="padding-top:104px">
     <div class="main">
-      <div class="sechead"><h2 id="cv-title" class="title">Experience</h2><a href="#">Resume</a></div>
+      <div class="sechead"><h2 id="cv-title" class="title">Experience</h2><a href="#">CV <span aria-hidden="true">↓</span></a></div>
       <h3 class="lbl">Education</h3>
-      <div class="entry"><span class="when">2024</span><div><div class="what">Master of Public Policy</div><div class="where">McMaster University</div></div></div>
-      <div class="entry"><span class="when">2023</span><div><div class="what">Arts &amp; Science and Computer Science, minor in Linguistics</div><div class="where">McMaster University · summa cum laude</div></div></div>
+      <div class="entry"><span class="when">2023–2024</span><div><div class="what"><a href="https://publicpolicy.mcmaster.ca/digital/" target="_blank" rel="noopener">Master of Public Policy in Digital Society (MPP-DS) ↗</a></div><div class="where">McMaster University · Capstone Project: Protecting Academic AI Research Capacity</div></div></div>
+      <div class="entry"><span class="when">2019–2023</span><div><div class="what"><a href="https://artsci.mcmaster.ca/" target="_blank" rel="noopener">Honours Arts &amp; Science and Computer Science (B. Arts Sc.) ↗</a></div><div class="where">McMaster University · Summa Cum Laude · Minor in Linguistics</div></div></div>
     </div>
   </div>
   <div class="row group">
     <div class="main">
       <h3 class="lbl">Roles</h3>
-      <div class="entry"><span class="when">2025–</span><div><div class="what">Organiser, AI Safety Hub Edinburgh</div></div></div>
-      <div class="entry"><span class="when">2021–23</span><div><div class="what">VP Engagement, McMaster AI Society</div></div></div>
-      <div class="entry"><span class="when">2019–23</span><div><div class="what">President, Society of Arts &amp; Science Students</div></div></div>
+      <div class="entry"><span class="when">2025–</span><div><div class="what"><a href="https://aished.org/" target="_blank" rel="noopener">AI Safety Hub Edinburgh ↗</a></div><div class="where">Organiser (2026–)</div></div></div>
+      <div class="entry"><span class="when">2021–23</span><div><div class="what"><a href="https://www.mcmasterai.ca/" target="_blank" rel="noopener">McMaster AI Society ↗</a></div><div class="where">VP Engagement (2022–2023), Humanities and Social Science Coordinator (2021–2022)</div></div></div>
+      <div class="entry"><span class="when">2019–23</span><div><div class="what"><a href="https://sassweb2020.wixsite.com/temp" target="_blank" rel="noopener">Society of Arts &amp; Science Students ↗</a></div><div class="where">President (2022–2023), Senior Program Advisor (2021–2022), Level Rep (2019–2021)</div></div></div>
     </div>
   </div>
 </section>
@@ -75,7 +94,7 @@
 <footer id="foot" class="foot">
   <div class="fin">
     <span class="fspace" aria-hidden="true"></span>
-    <a href="#top" class="fhome" aria-label="Back to top"><img src="logo.svg" class="tlogo" width="58" height="58" alt="" aria-hidden="true"></a>
+    <a href="#top" class="fhome" aria-label="Back to top"><img src="media/logo.svg" class="tlogo" width="58" height="58" alt="" aria-hidden="true"></a>
     <nav class="fcol fnav" aria-label="Sections"><a href="#cv">Experience</a><a href="#projects">Projects</a><a href="#contact">Contact</a></nav>
   </div>
 </footer>
