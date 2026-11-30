@@ -7,8 +7,9 @@ scripts:
   - /js/projects.js
 ---
 <section id="projects" aria-labelledby="projects-title">
-  <div class="row" style="padding-top:104px">
-    <div class="main"><div class="sechead"><h1 id="projects-title" class="title">Projects</h1><a href="{{ "/" | relative_url }}"><span aria-hidden="true">←</span> Home</a></div>
+  <div class="row" style="padding-top:72px">
+    <div class="main">{% include breadcrumbs.html %}
+    <div class="sechead"><h1 id="projects-title" class="title">Projects</h1></div>
     <div class="lbl" id="plist-status" aria-live="polite">All projects</div></div>
   </div>
   <div id="plist" data-show="all">

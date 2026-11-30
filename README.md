@@ -7,6 +7,7 @@ Personal site, built by [Jekyll](https://jekyllrb.com/) on GitHub Pages: on ever
 | Path | What it is |
 |---|---|
 | `_projects/<id>.md` | **One file per project.** Details at the top (between the `---` lines), the write-up below in Markdown. |
+| `_papers/<id>.md` | A project's paper in full, in Markdown, with the same file name as the project. Shown on the project's page in place of its write-up. Optional. |
 | `_data/themes.yml` | Themes and topics: the map, and the tags projects use. |
 | `_data/experience.yml` | Education and roles. |
 | `_data/link_previews.yml` | Screenshots that pop out from links to a given address. |
@@ -37,6 +38,7 @@ Personal site, built by [Jekyll](https://jekyllrb.com/) on GitHub Pages: on ever
 - **A topic or theme:** edit `_data/themes.yml`. Topic order sets the map's layout (notes at the top of the file).
 - **An image:** keep the full-size file in `media/originals/`, put a web copy (about 720px wide, or 480px for portrait images) in `media/images/` or `media/figures/`, and point to it from the project or topic.
 - **A paper:** put the PDF in `media/papers/<project id>.pdf` and add it to the project's `links`. For a hover preview, add a first-page image to `media/previews/` and an entry to `_data/link_previews.yml`.
+  - To show the full text on the project's page, add `_papers/<project id>.md`: `date` (when it was written), `context` (the course or setting), and `revised` once you change the web version, then the paper in Markdown. The page's byline is built from these. Use `##` for sections, `###` and `####` below them, `[^1]` for footnotes, and end the reference list with `{: .refs}`.
 
 ## Tools
 

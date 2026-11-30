@@ -38,7 +38,7 @@ scripts:
 <section id="cv" aria-labelledby="cv-title">
   <div class="row" style="padding-top:104px">
     <div class="main">
-      <div class="sechead"><h2 id="cv-title" class="title">Experience</h2><a href="{{ "/media/site/tinson-chen-cv.pdf" | relative_url }}" download>CV <span aria-hidden="true">↓</span></a></div>
+      <div class="sechead"><h2 id="cv-title" class="title">Experience</h2><a href="{{ "/media/site/tinson-chen-cv.pdf" | relative_url }}" download>CV (PDF) <span aria-hidden="true">↓</span></a></div>
       <h3 class="lbl">Education</h3>
       {%- for entry in site.data.experience.education %}
       {% include experience-entry.html entry=entry %}
@@ -57,7 +57,7 @@ scripts:
 
 <section id="projects" aria-labelledby="projects-title">
   <div class="row" style="padding-top:104px">
-    <div class="main"><div class="sechead"><h2 id="projects-title" class="title">Projects</h2><a href="{{ "/projects.html" | relative_url }}">All projects <span aria-hidden="true">→</span></a></div>
+    <div class="main"><div class="sechead"><h2 id="projects-title" class="title">Projects</h2><a href="{{ "/projects.html" | relative_url }}">All {{ site.projects.size }} projects <span aria-hidden="true">→</span></a></div>
       <h3 class="lbl">Featured</h3></div>
   </div>
   <div id="plist" data-show="featured">

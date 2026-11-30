@@ -112,6 +112,7 @@ const placePopout = (popout, trigger) => {
 const setPopout = (key, on, trigger) => {
   const popout = document.getElementById("pop-" + key);
   if (!popout) return;
+  if (!on && popout.classList.contains("pinned")) return; // a pinned note stays until it's unpinned (see footnotesToPopouts)
   popout.classList.toggle("on", on);
   if (on) placePopout(popout, trigger || document.querySelector(`[data-pop="${key}"]`));
   /* highlight only the trigger that opened it: a project's title and its "Read the paper" link can share a pop-out,
@@ -140,8 +141,52 @@ const wirePopoutTriggers = (root = document) => {
 /* a tap or click anywhere else closes every open pop-out */
 document.addEventListener("pointerdown", (e) => {
   if (e.target.closest("[data-pop],.pop")) return;
-  document.querySelectorAll(".pop.on").forEach((p) => setPopout(p.id.slice("pop-".length), false));
+  document.querySelectorAll(".pop.on").forEach((p) => { p.classList.remove("pinned"); setPopout(p.id.slice("pop-".length), false); });
 });
+
+/** A paper's footnotes (kramdown's, on a project page) become margin notes: each number turns into a note button that
+    opens its note beside the text, like the other pop-outs. Clicking the number pins the note open, so links in it
+    can be clicked; clicking it again, or anywhere else, unpins it. Without this script the notes stay at the end */
+const footnotesToPopouts = () => {
+  document.querySelectorAll(".paper").forEach((paper) => {
+    const notes = paper.querySelector(".footnotes"), row = paper.closest(".row");
+    if (!notes || !row) return;
+    let side = row.querySelector(":scope > .side");
+    if (!side) { side = document.createElement("aside"); side.className = "side"; row.append(side); }
+    side.setAttribute("aria-label", "Notes");
+    let lastPointer = "mouse";
+    paper.querySelectorAll('sup[id^="fnref"]').forEach((sup) => {
+      const link = sup.querySelector("a[href^='#fn']"), item = link && document.getElementById(link.getAttribute("href").slice(1));
+      if (!item) return;
+      const n = link.textContent.trim(), key = "paper-fn" + n;
+      if (!document.getElementById("pop-" + key)) {
+        item.querySelectorAll(".reversefootnote").forEach((back) => back.remove());
+        const note = document.createElement("div");
+        note.className = "note pop";
+        note.id = "pop-" + key;
+        note.innerHTML = `<b>${escapeHtml(n)}</b>` + [...item.children].map((child) => child.innerHTML).join(" ");
+        note.querySelectorAll('a[href^="http"]').forEach((a) => { a.target = "_blank"; a.rel = "noopener"; });
+        side.append(note);
+      }
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "fn";
+      button.dataset.pop = key;
+      button.setAttribute("aria-label", "Note " + n);
+      button.textContent = n;
+      button.addEventListener("pointerdown", (e) => { lastPointer = e.pointerType; });
+      button.addEventListener("click", () => {
+        if (lastPointer !== "mouse") { lastPointer = "mouse"; return; } // taps toggle in wirePopoutTriggers
+        const note = document.getElementById("pop-" + key), pin = !note.classList.contains("pinned");
+        document.querySelectorAll(".note.pop.pinned").forEach((other) => { if (other !== note) { other.classList.remove("pinned"); setPopout(other.id.slice(4), false); } });
+        note.classList.toggle("pinned", pin);
+        setPopout(key, pin || button.matches(":hover"), button);
+      });
+      sup.replaceWith(button);
+    });
+    notes.remove();
+  });
+};
 
 /* ---------------------------------------------------------------------------
    3. Link previews (SITE.linkPreviews, from _data/link_previews.yml)
@@ -278,6 +323,7 @@ document.addEventListener("DOMContentLoaded", () => {
   /* links in project write-ups that leave the site open in a new tab */
   document.querySelectorAll('.proj p a[href^="http"]').forEach((link) => { link.target = "_blank"; link.rel = "noopener"; });
   addLinkPreviews();
+  footnotesToPopouts();
   wirePopoutTriggers();
   document.querySelectorAll('a[href="#"]').forEach((link) => link.addEventListener("click", (e) => e.preventDefault()));
 });

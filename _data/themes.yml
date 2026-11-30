@@ -21,9 +21,9 @@
   - Analog Computing
   - Interpretability
   - Evaluations
-  - Cybernetics
   - Safety
-  - Natural Language Processing
+  - Cybernetics
+  - NLP
   image:
     src: media/images/black-flag.jpg
     alt: Dark painting of strange grey flying machines, part aircraft and part furniture, drifting over a flat darkened landscape
@@ -39,7 +39,7 @@
       alt: 'Black-and-white film still: a man in braces and a belt stands with white bat-like wings spread behind him, holding a cable in each hand'
       caption: Still from Wittgenstein (1993), Derek Jarman
       width: 200
-  - Natural Language Processing
+  - NLP
 - name: Governance
   topics:
   - Regulation

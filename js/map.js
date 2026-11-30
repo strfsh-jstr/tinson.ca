@@ -14,11 +14,11 @@
    Contents
      1. Settings      every number that shapes the layout, physics and motion
      2. Graph         nodes and threads, built from _data/themes.yml and _projects/
-     3. State         what is open, pinned, hovered and selected
+     3. State         what is open, previewed and spotlit
      4. Physics       the forces, and one simulation step
      5. First layout  placing everything before the map is shown
      6. Drawing       SVG markup and per-frame rendering
-     7. Interaction   opening, selecting, hover, drag, keyboard, reset button
+     7. Interaction   preview, spotlight, open and close, drag, keyboard, reset button
      8. Start
    ========================================================================== */
 {
@@ -130,6 +130,14 @@ const MAP_SETTINGS = {
   restEnergy: 0.004,
   maxAwakeSeconds: 4,
 
+  /* each node has an invisible hover area round its shape and label. While the mouse is over a node, that area also
+     covers the spot where the hover began, so the node can pop and move freely without slipping out from under the
+     pointer: the hover only ends when the pointer leaves both where the node is and where it was */
+  hover: {
+    reach: 6,       // the hover area reaches this far past the shape and label ...
+    grownReach: 14  // ... and this far while hovered
+  },
+
   motion: {
     driftAmplitude: 0,                       // a constant gentle float of every node (0: still once settled)
     driftSpeed: 1,
@@ -216,28 +224,45 @@ threads.forEach((t, i) => { threadsAt[t.from.id].push(i); threadsAt[t.to.id].pus
 
 /* ---------------------------------------------------------------------------
    3. State
-   expanded       nodes showing their children right now (pinned or hovered)
-   pinned         themes and topics clicked open
-   threadsPinned  shared topics and projects clicked to keep the threads to all their parents showing
+   The words used here (and in styles.css):
+     branch     a theme or topic: something with children (a theme's topics, a topic's projects)
+     open       a branch clicked open: its children show, and stay until it's closed
+     preview    hovering a branch shows its children faintly, until the pointer leaves. Faint nodes ("ghosts")
+                are only a preview: they can't be hovered, clicked or dragged
+     spotlight  the one node last clicked: it, all its threads and all its neighbours are lit and the rest of the
+                map dims. Clicking a node also opens the way to any neighbour that wasn't showing (a project's topic
+                in a closed theme opens that theme)
+     pin        clicking a shared node (in more than one theme or topic) also pins its threads to all its parents: they stay showing after the spotlight
+                moves on or is left (clicking away, Escape), until the node is clicked again or the map is reset
+     reveal     hovering a node, or spotlighting it, shows its neighbours that aren't showing (a project's topics in
+                a closed theme) as ghosts, on ghost threads, until the hover or spotlight ends
+   expanded     branches whose children show right now: open or previewed
+   opened       branches clicked open
+   spotlitId    the spotlit node, if any
+   revealed     neighbours of the hovered or spotlit node shown only because of that (as ghosts)
+   pinned       nodes whose threads to all their neighbours stay showing
    --------------------------------------------------------------------------- */
-const expanded = new Set(), pinned = new Set(), threadsPinned = new Set();
-let selectedId = null;
+const expanded = new Set(), opened = new Set(), revealed = new Set(), pinned = new Set();
+let spotlitId = null;
 let hoveredTheme = null, hoveredTopic = null; // whose children are previewed on hover
 let hoveredShared = null;                    // a shared topic or project under the pointer: all its threads show
+let underPointer = null;                     // the node under the mouse: slowed, with a larger hover area (see S.hover)
 let dragged = null;
 let bounds = null;        // the map's edges (set after the first layout)
 let resetObstacle = null; // the reset button in map units, while it shows: { x, y, r }
 
 const isShown = (o) =>
-  o.kind === "project" ? o.parents.some((t) => isShown(t) && expanded.has(t.id))
+  revealed.has(o.id) ? true
+  : o.kind === "project" ? o.parents.some((t) => isShown(t) && expanded.has(t.id))
   : o.kind === "topic" ? o.parents.some((p) => expanded.has(p.id))
   : true;
 
-/* a thread shows when both ends do, and its parent is open, or (for a shared topic or project) its child is hovered, selected or pinned.
+/* a thread shows when both ends do, and its parent is expanded, or its child is revealed by the spotlight, or (for a shared
+   topic or project) its child is hovered or spotlit.
    Hidden threads take no part in the physics */
 const isThreadShown = (t) =>
   isShown(t.from) && isShown(t.to) &&
-  (t.kind === "theme" || expanded.has(t.from.id) || t.to === hoveredShared || t.to.id === selectedId || threadsPinned.has(t.to.id));
+  (t.kind === "theme" || expanded.has(t.from.id) || revealed.has(t.to.id) || revealed.has(t.from.id) || t.to === hoveredShared || t.to.id === spotlitId || pinned.has(t.to.id));
 
 /* only themes and topics open (onto their topics and projects); the centre's themes always show */
 const opensOnto = (o) => (o.kind === "theme" || o.kind === "topic" ? o.children : []);
@@ -250,7 +275,7 @@ const currentTopicOf = (project) =>
 const hoverThemeFor = (o) =>
   o.kind === "project" ? hoverThemeFor(currentTopicOf(o))
   : o.kind === "theme" ? o
-  : o.kind === "topic" ? (o.parents.includes(hoveredTheme) ? hoveredTheme : o.parents.find((p) => pinned.has(p.id)) || o.home)
+  : o.kind === "topic" ? (o.parents.includes(hoveredTheme) ? hoveredTheme : o.parents.find((p) => opened.has(p.id)) || o.home)
   : null;
 const hoverTopicFor = (o) =>
   o.kind === "project" ? currentTopicOf(o) : o.kind === "topic" && o.children.length ? o : null;
@@ -698,27 +723,54 @@ const popoutKey = (o) => (o.kind === "centre" ? "me" : imageOf[o.name] ? "map-" 
 document.getElementById("map-figures")?.insertAdjacentHTML("beforeend",
   nodes.filter((o) => o.kind !== "centre" && imageOf[o.name]).map((o) => imagePopoutHtml("map-" + o.id, imageOf[o.name])).join(""));
 
+/* what a click on the node will do, for screen readers */
 const ariaLabel = (o) => {
-  if (o.kind === "centre") return `${o.name}: highlight themes`;
-  if (opensOnto(o).length) return o.name + (o.kind === "theme" ? ": show topics" : ": show projects");
-  if (o.kind === "project") return o.name + (o.page ? ": go to project" : " (project)");
-  return o.name;
+  const children = o.kind === "theme" ? "topics" : "projects";
+  if (o.id !== spotlitId) return opensOnto(o).length && !opened.has(o.id) ? `${o.name}: spotlight and show ${children}` : `${o.name}: spotlight`;
+  if (opensOnto(o).length) return `${o.name}: hide ${children}`;
+  if (o.kind === "project" && o.page) return `${o.name}: go to project`;
+  return `${o.name}: leave spotlight`;
 };
 threadLayer.innerHTML = threads.map((t, i) => `<path class="e t-${t.kind}" id="thread-${i}"/>`).join("");
 nodeLayer.innerHTML = nodes.map((o) => {
   const opens = opensOnto(o).length > 0, key = popoutKey(o);
   return `<g class="n k-${o.kind}${opens ? " has" : ""}${o.page ? " link" : ""}${o.parents.length > 1 ? " shared" : ""}" data-id="${o.id}"` +
     `${key ? ` data-pop="${key}"` : ""} tabindex="0" role="button" aria-label="${escapeHtml(ariaLabel(o))}"${opens ? ' aria-expanded="false"' : ""}>` +
-    `<g class="rot">${shapeOf(o)}</g>` +
+    `<rect class="hit"/><g class="rot">${shapeOf(o)}</g>` +
     `<rect class="lbg" y="${LABEL.offsetY + LABEL.top}" height="${LABEL.bottom - LABEL.top}" width="0"/>` +
     `<text class="lb" y="${LABEL.offsetY}">${escapeHtml(o.name)}</text>` +
-    `<line class="ul" y1="${LABEL.offsetY + 4}" y2="${LABEL.offsetY + 4}"/></g>`;
+    `<line class="ul" y1="${LABEL.offsetY + 4}" y2="${LABEL.offsetY + 4}"/>` +
+    /* a project with a write-up shows an arrow after its label while spotlit: clicking again goes to its page */
+    `${o.page ? `<text class="go" y="${LABEL.offsetY}" aria-hidden="true">→</text>` : ""}</g>`;
 }).join("");
 const threadEls = threads.map((_, i) => document.getElementById("thread-" + i));
 const nodeEls = nodes.map((o) => {
   const g = nodeLayer.querySelector(`[data-id="${o.id}"]`);
-  return { g, tilt: g.querySelector(".rot"), label: g.querySelector(".lb"), backing: g.querySelector(".lbg"), underline: g.querySelector(".ul") };
+  return { g, tilt: g.querySelector(".rot"), label: g.querySelector(".lb"), backing: g.querySelector(".lbg"), underline: g.querySelector(".ul"), hit: g.querySelector(".hit"), go: g.querySelector(".go") };
 });
+/* the invisible hover area round a node's shape and label. While hovered it is a little larger, and stretches back
+   to cover where the node was when the hover began (hoverAnchor), however far the node has moved since */
+let hoverAnchor = null;
+const sizeHitArea = (o) => {
+  const el = nodeEls[nodes.indexOf(o)], hovered = o === underPointer, reach = hovered ? S.hover.grownReach : S.hover.reach;
+  const halfWidth = Math.max(LABEL.shapeRadius, (o.labelWidth || o.name.length * 2 * LABEL.charWidth) / 2 + LABEL.backingPadX) + reach;
+  const top = -LABEL.shapeRadius - reach, bottom = LABEL.offsetY + LABEL.bottom + reach;
+  const ax = hovered && hoverAnchor ? hoverAnchor.x - o.x : 0, ay = hovered && hoverAnchor ? hoverAnchor.y - o.y : 0;
+  const x0 = Math.min(-halfWidth, ax - halfWidth), x1 = Math.max(halfWidth, ax + halfWidth);
+  const y0 = Math.min(top, ay + top), y1 = Math.max(bottom, ay + bottom);
+  el.hit.setAttribute("x", x0.toFixed(1)); el.hit.setAttribute("width", (x1 - x0).toFixed(1));
+  el.hit.setAttribute("y", y0.toFixed(1)); el.hit.setAttribute("height", (y1 - y0).toFixed(1));
+};
+const setUnderPointer = (o) => {
+  if (underPointer === o) return;
+  const was = underPointer;
+  underPointer = o;
+  hoverAnchor = o ? { x: o.x, y: o.y } : null;
+  if (was) sizeHitArea(was);
+  if (o) sizeHitArea(o);
+  reveal(); refresh(); wake();
+};
+nodes.forEach(sizeHitArea);
 
 /* motion that's only drawn, not simulated: every node drifts gently, and the map loads mid-wiggle, shaking down to rest */
 const M = S.motion;
@@ -756,11 +808,14 @@ const render = () => {
         el.backing.setAttribute("width", (w + 2 * LABEL.backingPadX).toFixed(1));
         el.underline.setAttribute("x1", (-w / 2).toFixed(1));
         el.underline.setAttribute("x2", (w / 2).toFixed(1));
+        if (el.go) el.go.setAttribute("x", (w / 2 + LABEL.backingPadX + 2).toFixed(1));
+        sizeHitArea(o);
       }
     }
     const tilt = Math.max(-M.maxTilt, Math.min(M.maxTilt, o.vx * M.tiltPerSpeed)) + wiggle(o, 2) * M.wiggleTilt;
     el.g.setAttribute("transform", `translate(${(o.x + driftX(o)).toFixed(1)} ${(o.y + driftY(o)).toFixed(1)})`);
     el.tilt.setAttribute("transform", `rotate(${tilt.toFixed(1)})`);
+    if (o === underPointer) sizeHitArea(o); // keep its hover area reaching back to where the hover began
   });
 };
 
@@ -780,8 +835,14 @@ const wake = () => {
 
 /* ---------------------------------------------------------------------------
    7. Interaction
-   Hovering a theme or topic previews its children (drawn faint); clicking pins
-   it open. Clicking also selects a node, highlighting it and its threads.
+   Every node works the same way (see the words in section 3):
+     hover        previews a branch's children, reveals the node's hidden neighbours as ghosts, shows a shared node's
+                  threads to all its parents, and opens its image pop-out
+     click        spotlights the node, opens it if it's a branch, and opens the way to any parent that wasn't showing
+     click again  (on the spotlit node) does the next thing: a branch closes, a project with a write-up goes to its
+                  page, anything else leaves the spotlight. Closing or leaving this way also unpins it; a project with
+                  a write-up stays pinned until the map is reset
+     Clicking empty space, or Escape, leaves the spotlight. The reset button closes everything
    --------------------------------------------------------------------------- */
 
 /* show or hide a theme's topics, or a topic's projects. Children reappear where they were last seen */
@@ -810,12 +871,41 @@ const setExpanded = (o, on) => {
   }
   const g = nodeEls[nodes.indexOf(o)].g;
   g.setAttribute("aria-expanded", on);
-  g.setAttribute("aria-label", o.name + (on ? ": hide " : ": show ") + (o.kind === "theme" ? "topics" : "projects"));
+  g.setAttribute("aria-label", ariaLabel(o));
 };
 
-/* select a node: it and its shown threads and neighbours are highlighted, the rest of the map fades */
-const select = (id) => {
-  selectedId = id;
+/* each neighbour of a node: its parents and its children */
+const neighboursOf = (o) => threadsAt[o.id].map((i) => (threads[i].from === o ? threads[i].to : threads[i].from));
+
+/* bring in, as ghosts, the hovered and spotlit nodes' neighbours that aren't showing; send back the ones no longer
+   needed. They come and go where they were last seen relative to their parent, like any child */
+const reveal = () => {
+  const want = new Set();
+  [spotlitId && nodeById[spotlitId], underPointer].forEach((o) => { if (o) neighboursOf(o).forEach((n) => want.add(n.id)); });
+  revealed.forEach((id) => {
+    if (want.has(id)) return;
+    revealed.delete(id);
+    const n = nodeById[id];
+    if (!isShown(n)) rememberOffsets(n);
+  });
+  /* parents first, so a revealed project's topic is in place before the project */
+  [...want].map((id) => nodeById[id]).sort((a, b) => a.mass - b.mass).reverse().forEach((n) => {
+    if (isShown(n)) return;
+    const anchor = n.parents.find(isShown) || n.home;
+    if (n.kind === "topic") placeTopicAt(n, anchor);
+    else { n.x = anchor.x + n.offset[anchor.id].x; n.y = anchor.y + n.offset[anchor.id].y; }
+    n.vx = n.vy = 0;
+    revealed.add(n.id);
+    threadsAt[n.id].forEach((i) => straightenThread(threads[i]));
+  });
+};
+
+/* spotlight a node (or none): it and all its threads and neighbours are lit, the rest of the map dims */
+const spotlight = (id) => {
+  const was = spotlitId;
+  spotlitId = id;
+  reveal();
+  [was, id].forEach((x) => { if (x) nodeEls[nodes.indexOf(nodeById[x])].g.setAttribute("aria-label", ariaLabel(nodeById[x])); });
   const lit = new Set(), litThreads = new Set();
   if (id) {
     lit.add(id);
@@ -832,28 +922,33 @@ const select = (id) => {
   wake();
 };
 
-/* bring what's open, and what's faint, in line with the pinned and hovered state */
+/* bring what's open, and what's faint, in line with the opened and hovered state */
 const refresh = () => {
   nodes.forEach((o, i) => {
     if (o.kind !== "theme" && o.kind !== "topic") return;
-    if (o.children.length) setExpanded(o, pinned.has(o.id) || hoveredTheme === o || hoveredTopic === o);
-    nodeEls[i].g.classList.toggle("open", pinned.has(o.id));
+    if (o.children.length) setExpanded(o, opened.has(o.id) || hoveredTheme === o || hoveredTopic === o);
+    nodeEls[i].g.classList.toggle("open", opened.has(o.id));
   });
-  /* anything only previewed (no parent pinned open) is drawn faint */
-  const faint = (topic) => !topic.parents.some((p) => pinned.has(p.id));
-  const faintProject = (p) => !p.parents.some((t) => isShown(t) && pinned.has(t.id) && !faint(t));
+  /* anything only previewed (no parent open) is drawn faint */
+  const faint = (topic) => !topic.parents.some((p) => opened.has(p.id));
+  const faintProject = (p) => !p.parents.some((t) => isShown(t) && opened.has(t.id) && !faint(t));
+  /* faint nodes are only a preview: they can't be hovered, clicked, dragged or tabbed to (see .n.ghost in styles.css) */
   nodes.forEach((o, i) => {
-    if (o.kind === "topic" || o.kind === "project") nodeEls[i].g.classList.toggle("ghost", o.kind === "project" ? faintProject(o) : faint(o));
+    if (o.kind !== "topic" && o.kind !== "project") return;
+    const g = nodeEls[i].g, ghost = o.kind === "project" ? faintProject(o) : faint(o);
+    g.classList.toggle("ghost", ghost);
+    g.setAttribute("tabindex", ghost ? "-1" : "0");
+    if (ghost) g.setAttribute("aria-hidden", "true"); else g.removeAttribute("aria-hidden");
   });
   {
-    const was = resetButton.classList.contains("on"), on = pinned.size + threadsPinned.size > 0;
+    const was = resetButton.classList.contains("on"), on = opened.size + pinned.size > 0 || (!!spotlitId && nodeById[spotlitId].kind !== "centre");
     resetButton.classList.toggle("on", on);
     if (on !== was) measureResetButton();
   }
   threads.forEach((t, i) => {
-    const lit = t.to.id === selectedId || threadsPinned.has(t.to.id);
-    if (t.kind === "topic") threadEls[i].classList.toggle("ghost", !pinned.has(t.from.id) && !lit);
-    else if (t.kind === "project") threadEls[i].classList.toggle("ghost", (faint(t.from) || !pinned.has(t.from.id)) && !lit);
+    const lit = (t.to.id === spotlitId || pinned.has(t.to.id)) && !revealed.has(t.from.id);
+    if (t.kind === "topic") threadEls[i].classList.toggle("ghost", !opened.has(t.from.id) && !lit);
+    else if (t.kind === "project") threadEls[i].classList.toggle("ghost", (faint(t.from) || !opened.has(t.from.id)) && !lit);
   });
   render();
 };
@@ -866,12 +961,12 @@ const toMapPoint = (cx, cy) => {
   return [p.x, p.y];
 };
 
-/* reset: shown while anything is pinned; unpins everything. Nothing moves */
+/* reset: shown while anything is open or spotlit; closes everything and leaves the spotlight. Nothing moves */
 const resetButton = document.getElementById("mapreset");
 resetButton.addEventListener("click", () => {
-  pinned.clear(); threadsPinned.clear();
+  opened.clear(); pinned.clear();
   hoveredTheme = hoveredTopic = hoveredShared = null;
-  select(null);
+  spotlight(null);
 });
 /* while it shows, the button is an obstacle in the map: its centre, and a reach of its half-width plus some */
 const measureResetButton = () => {
@@ -890,6 +985,7 @@ nodeLayer.addEventListener("pointerover", (ev) => {
   if (!g) return;
   if (g.dataset.pop) setPopout(g.dataset.pop, true, g);
   const o = nodeById[g.dataset.id];
+  setUnderPointer(o);
   if ((o.kind === "topic" || o.kind === "project") && o.parents.length > 1 && hoveredShared !== o) { hoveredShared = o; render(); wake(); }
   const theme = hoverThemeFor(o), topic = hoverTopicFor(o);
   if ((theme && hoveredTheme !== theme) || topic !== hoveredTopic) {
@@ -902,6 +998,7 @@ nodeLayer.addEventListener("pointerout", (ev) => {
   if (ev.pointerType !== "mouse") return;
   const to = ev.relatedTarget?.closest ? ev.relatedTarget.closest(".n") : null;
   const from = ev.target.closest(".n");
+  if (from && to !== from && underPointer && from.dataset.id === underPointer.id) setUnderPointer(null);
   if (from && from.dataset.pop && to !== from) setPopout(from.dataset.pop, false);
   if (hoveredShared && from && from.dataset.id === hoveredShared.id && to !== from) { hoveredShared = null; render(); wake(); }
   /* moving within the same theme's preview keeps it open */
@@ -916,41 +1013,55 @@ nodeLayer.querySelectorAll("[data-pop]").forEach((el) => {
   el.addEventListener("blur", () => setPopout(key, false));
 });
 
-/* click (or Enter): a project with a write-up opens its page. Otherwise the first click pins a node (a theme or topic opens; a shared topic or project keeps all its
-   threads showing); clicking it again while it's selected unpins it, along with its shared children's threads.
-   Clicking also selects; clicking the selected centre clears the selection */
+/* click (or Enter): the first click spotlights a node (and opens a branch); clicking the spotlit node again does
+   the next thing: a branch closes, a project with a write-up goes to its page, anything else leaves the spotlight */
+/* whether a node would show without the reveal */
+const shownAnyway = (n) => {
+  const saved = [...revealed];
+  revealed.clear();
+  const shown = isShown(n);
+  saved.forEach((id) => revealed.add(id));
+  return shown;
+};
+/* open the branches a hidden node hangs from (its home, if none of its parents is showing), so it shows */
+const openWayTo = (n) => {
+  if (shownAnyway(n)) return false;
+  const parent = n.parents.find(shownAnyway) || n.home;
+  if (!shownAnyway(parent)) openWayTo(parent);
+  opened.add(parent.id);
+  return true;
+};
+
 const activate = (o) => {
-  /* a project with a write-up opens its page */
-  if (o.kind === "project" && o.page) {
-    location.href = o.page;
+  const branch = opensOnto(o).length > 0;
+  if (spotlitId !== o.id) {
+    let opening = branch && !opened.has(o.id);
+    if (branch) opened.add(o.id);
+    /* its children show because it opens; its parents may need the way opened to them */
+    o.parents.forEach((n) => { if (openWayTo(n)) opening = true; });
+    if (o.parents.length > 1) pinned.add(o.id);
+    refresh();
+    spotlight(o.id);
+    if (opening) wake();
     return;
   }
-  let moved = false;
-  const opens = opensOnto(o).length > 0, shared = o.parents.length > 1;
-  const isPinned = opens ? pinned.has(o.id) : threadsPinned.has(o.id);
-  if (opens || shared) {
-    if (!isPinned) {
-      if (opens) { moved = !expanded.has(o.id); pinned.add(o.id); }
-      if (shared) threadsPinned.add(o.id);
-    } else if (selectedId === o.id) {
-      pinned.delete(o.id); threadsPinned.delete(o.id);
-      opensOnto(o).forEach((c) => { if (c.parents.length > 1) threadsPinned.delete(c.id); });
-      if (hoveredTheme === o) hoveredTheme = null;
-      if (hoveredTopic === o) hoveredTopic = null;
-      moved = opens;
-    }
+  if (o.kind === "project" && o.page) { location.href = o.page; return; }
+  pinned.delete(o.id);
+  if (branch) {
+    opened.delete(o.id);
+    if (hoveredTheme === o) hoveredTheme = null;
+    if (hoveredTopic === o) hoveredTopic = null;
     refresh();
+    wake();
   }
-  render();
-  select(o.kind === "centre" && selectedId === o.id ? null : o.id);
-  if (moved) wake();
+  spotlight(null);
 };
 
 /* press, drag and release. A press that doesn't move is a click (and on touch, toggles the node's pop-out) */
 let press = null;
 svg.addEventListener("pointerdown", (ev) => {
   const g = ev.target.closest(".n");
-  if (!g) { select(null); return; }
+  if (!g) { spotlight(null); return; }
   const o = nodeById[g.dataset.id], [mx, my] = toMapPoint(ev.clientX, ev.clientY);
   press = { x: ev.clientX, y: ev.clientY, moved: false, node: o, dx: o.x - mx, dy: o.y - my };
   try { svg.setPointerCapture(ev.pointerId); } catch (_) {}
@@ -992,7 +1103,7 @@ const release = (ev) => {
 };
 svg.addEventListener("pointerup", release);
 svg.addEventListener("pointercancel", release);
-addEventListener("keydown", (ev) => { if (ev.key === "Escape") select(null); });
+addEventListener("keydown", (ev) => { if (ev.key === "Escape") spotlight(null); });
 nodeLayer.addEventListener("keydown", (ev) => {
   const g = ev.target.closest(".n");
   if (g && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); activate(nodeById[g.dataset.id]); }

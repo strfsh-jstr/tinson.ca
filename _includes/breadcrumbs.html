@@ -1,0 +1,14 @@
+{%- comment -%}
+  The trail back up the site, above a page's heading, on every page but the homepage:
+    {% include breadcrumbs.html %}                    Home
+    {% include breadcrumbs.html projects=true %}      Home › Projects
+  The current page isn't listed: its heading is right below. Each step is a plain link; the separators are drawn by CSS
+{%- endcomment -%}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <ol>
+    <li><a href="{{ "/" | relative_url }}">Home</a></li>
+    {%- if include.projects %}
+    <li><a href="{{ "/projects.html" | relative_url }}">Projects</a></li>
+    {%- endif %}
+  </ol>
+</nav>

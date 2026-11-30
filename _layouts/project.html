@@ -3,13 +3,14 @@ layout: default
 ---
 {%- comment -%}
   A project's own page (/projects/<file name>/), from its file in _projects/. The title is the page heading,
-  and the project's image (the one that pops out from its title in the lists) is shown under it.
+  and the project's image (the one that pops out from its title in the lists) is shown under it. If the project
+  has a paper in _papers/, its full text takes the place of the summary.
 {%- endcomment -%}
 <section aria-labelledby="project-title">
-  {%- comment -%} the return link sits on its own line above the title, so long titles get the column's full width {%- endcomment %}
+  {%- comment -%} the breadcrumb trail sits on its own line above the title, so long titles get the column's full width {%- endcomment %}
   <div class="row" style="padding-top:72px">
     <div class="main">
-      <div class="backlink"><a href="{{ "/projects.html" | relative_url }}"><span aria-hidden="true">←</span> All projects</a></div>
+      {% include breadcrumbs.html projects=true %}
       <div class="sechead"><h1 id="project-title" class="title project-title">{{ page.title | escape }}</h1></div>
     </div>
   </div>
@@ -22,5 +23,21 @@ layout: default
     </figure>
   </div>
   {%- endif %}
-  {% include project.html project=page standalone=true %}
+  {%- comment -%} the paper's full text, if there's a _papers/ file with the project's file name {%- endcomment -%}
+  {%- assign paper = nil -%}
+  {%- for doc in site.papers -%}{%- if doc.slug == page.slug -%}{%- assign paper = doc -%}{%- endif -%}{%- endfor -%}
+  {%- if paper -%}
+    {%- comment -%} one line saying who wrote it, when and for what, in place of the project's date and context:
+         By Tinson Chen · October 20, 2023 · PUBPOL 711, McMaster University · Revised January 15, 2026 {%- endcomment -%}
+    {%- capture byline -%}
+      By {{ site.title | escape }} · {{ paper.date | date: "%B %-d, %Y" }} · {{ paper.context | default: page.context | escape }}
+      {%- if paper.revised %} · Revised {{ paper.revised | date: "%B %-d, %Y" }}{% endif %}
+    {%- endcapture -%}
+    {%- capture paper_html -%}
+    <div class="paper">
+      {{ paper.content | markdownify }}
+    </div>
+    {%- endcapture -%}
+  {%- endif %}
+  {% include project.html project=page standalone=true body=paper_html byline=byline %}
 </section>

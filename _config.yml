@@ -8,6 +8,10 @@ collections:
   projects:
     output: true
     permalink: /projects/:name/
+  # the full text of a project's paper, if it has one: _papers/<the project's file name>.md. It replaces the project's
+  # summary on its own page (the summary still shows in the lists). Not published as pages of their own
+  papers:
+    output: false
 
 defaults:
   - scope:

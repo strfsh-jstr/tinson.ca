@@ -86,7 +86,7 @@ a:hover{text-decoration-color:var(--red);text-decoration-thickness:2px}
 .e{fill:none;stroke:var(--ink);stroke-width:1.6;vector-effect:non-scaling-stroke}
 /* faded nodes (previews, and the rest of the map while something is selected) fade only their outline and label;
    the inside stays solid page colour, so threads never show through a faded node. --fade sets how faint */
-.n{--fade:1;cursor:grab;outline:none;touch-action:none}
+.n{--fade:1;cursor:pointer;outline:none;touch-action:none}
 /* every node is an outline in its kind's colour, except the centre, which is filled */
 .n .sh{fill:var(--bg);stroke:var(--ink);stroke-width:2;vector-effect:non-scaling-stroke;stroke-opacity:var(--fade)}
 .n.k-theme .sh{stroke:var(--blue)}
@@ -94,11 +94,10 @@ a:hover{text-decoration-color:var(--red);text-decoration-thickness:2px}
 .n .lb{font:400 14px/1 var(--sans);fill:var(--ink);text-anchor:middle;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round;opacity:var(--fade)}
 .n.k-theme .lb,.n.k-centre .lb{font-size:16px;font-weight:600}
 .n .lbg{fill:var(--bg)}
-/* cursors: a node that opens or pins something on click shows the pointing hand; one that can only be dragged shows grab;
-   while dragging, everything shows grabbing */
-.n.k-centre,.n.k-theme.has,.n.shared{cursor:pointer}
+.n .hit{fill:transparent}
+/* every node can be clicked (to spotlight it, see js/map.js section 7) and dragged: the pointing hand. Faint preview
+   nodes can't be touched at all (.n.ghost). While dragging, everything shows grabbing */
 #g.dragging,#g.dragging .n{cursor:grabbing}
-.n.k-topic.has{cursor:pointer}
 /* reset button: a bare circular arrow, node-sized, at the bottom of the map, only while something is open.
    Its arrow lines up with the left edge of the 640px reading column below (the map and the column share a centre;
    -10px takes up the space around the arrow inside its 44px tap area) */
@@ -107,17 +106,21 @@ a:hover{text-decoration-color:var(--red);text-decoration-thickness:2px}
 .mapreset.on{opacity:1;visibility:visible}
 .mapreset:hover,.mapreset:focus-visible{color:var(--red)}
 .n.hid,.e.hid{display:none}
-.n.ghost{--fade:.32}
+/* faint previews can't be interacted with: the pointer passes straight through them */
+.n.ghost{--fade:.32;pointer-events:none}
 .e.ghost{opacity:.4;stroke-dasharray:3 4}
 /* previews appear at once, already faint: no fade-in on nodes or threads, so outline, label and thread show together */
 .n.k-project .sh{stroke:var(--red)}
-/* a project with a write-up leads to it when clicked */
-.n.link{cursor:pointer}
 .n:focus-visible .sh{stroke:var(--red);stroke-width:2.6}
 #g.focus .n:not(.on){--fade:.18}#g.focus .e:not(.on){opacity:.08}
 .e.on{stroke-width:2.2}
 .n .ul{stroke:var(--ink);stroke-width:1.2;vector-effect:non-scaling-stroke;opacity:0;transition:opacity .15s}
-.n:hover .ul,.n.sel .ul,.n:focus-visible .ul{opacity:var(--fade)}
+/* the underline: on nodes that open (themes and topics with something under them) when hovered or spotlit, and on
+   projects with a write-up (links) when hovered. Other nodes are never underlined, except for keyboard focus */
+.n.has:hover .ul,.n.has.sel .ul,.n.link:hover .ul,.n:focus-visible .ul{opacity:var(--fade)}
+/* the spotlit project's arrow: click again to go to its page */
+.n .go{font:400 14px/1 var(--sans);fill:var(--red);paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round;visibility:hidden}
+.n.sel .go{visibility:visible}
 
 /* text */
 .body p{margin:0 0 18px}
@@ -131,7 +134,10 @@ a:hover{text-decoration-color:var(--red);text-decoration-thickness:2px}
 /* every heading (Experience, Projects, a project's title) is the display size, whether it's an h1 or an h2 */
 h1,h2{margin:0;font:var(--t-display)}
 /* a project page's return link: its own line above the title, on the right like the other pages' links */
-.backlink{display:flex;justify-content:flex-end;margin:0 0 12px;font:var(--t-small);font-weight:500}
+/* breadcrumbs (_includes/breadcrumbs.html): the way back up, at the top left above a subpage's heading, in the size and
+   weight of the other small links. A chevron between steps, drawn here so screen readers skip it */
+.crumbs ol{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px;margin:0 0 12px;padding:0;list-style:none;font:var(--t-small);font-weight:500}
+.crumbs li + li::before{content:"›" / "";margin-right:8px;color:var(--mute)}
 /* heading rows: the heading on the left, a link on the right (CV, All projects, ← Home, ← All projects) on the heading's
    first line, however long the heading runs */
 .sechead{display:flex;align-items:baseline;justify-content:space-between;gap:24px;margin-bottom:18px}
@@ -146,6 +152,8 @@ h1,h2{margin:0;font:var(--t-display)}
 .where{font:var(--t-label);color:var(--mute);margin-top:2px}
 .group{margin-top:28px}
 .proj{padding-top:20px;border-top:1px solid var(--rule)}
+/* on a project's own page the entry follows its title (and image) with no rule: the date or byline line belongs with the title */
+.project-page .proj{padding-top:0;border-top:0}
 /* project rows sit 30px apart; the first one shown in a list starts right under its label, like the first experience entry */
 .proj-row{padding-top:30px}
 #plist > .proj-row:nth-child(1 of :not([hidden])),.proj-row.project-page{padding-top:0}
@@ -162,6 +170,43 @@ h1,h2{margin:0;font:var(--t-display)}
 .pt{color:var(--ink);transition:background-color .18s}
 .proj p{margin:10px 0 0}
 .proj .lk{margin-top:10px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;font:var(--t-small);font-weight:500}
+/* a paper's full text on its project's page (from _papers/): set off from the links by a rule, then sections whose
+   headings step down from the page's (section, subsection, sub-subsection). The byline above the links says who wrote it */
+.paper{margin-top:20px;border-top:1px solid var(--rule)}
+.paper > :first-child{margin-top:28px}
+/* on a paper's page, the files sit in the byline (links in the usual link style), and the tags close the page */
+.proj .st.byline a{font:inherit}
+.more-on{margin-top:40px;padding-top:20px;border-top:1px solid var(--rule)}
+.paper h2{margin:40px 0 0;font:var(--t-name);font-size:24px;text-wrap:balance}
+.paper h3{margin:28px 0 0;font:var(--t-name);text-wrap:balance}
+.paper h4{margin:22px 0 0;font:var(--t-body);font-weight:600}
+.paper p,.paper ul,.paper ol,.paper blockquote,.paper table{margin:12px 0 0}
+.paper ul,.paper ol{padding-left:24px}
+.paper li + li{margin-top:6px}
+.paper blockquote{padding-left:16px;border-left:2px solid var(--rule);color:var(--ink)}
+/* a quote's attribution: the last of two or more paragraphs */
+.paper blockquote p:last-child:not(:first-child){font:var(--t-small);color:var(--mute)}
+/* the reference list: hanging indents, no bullets; long links break anywhere rather than overflow */
+.paper .refs{list-style:none;padding-left:0;font:var(--t-small)}
+.paper .refs li{padding-left:24px;text-indent:-24px}
+.paper .refs,.paper .footnotes{overflow-wrap:anywhere}
+/* a paper's notes open in the margin (js/site.js footnotesToPopouts); clicking a number pins its note, so links in it
+   can be clicked */
+.paper .fn{cursor:pointer}
+.note.pop.pinned{pointer-events:auto}
+.note.pop a{overflow-wrap:anywhere}
+/* footnotes (kramdown), as they show without the script: small superscript numbers, and the notes at the end above a short rule */
+.paper sup{line-height:0}
+.paper a.footnote{font:var(--t-label);color:var(--red)}
+.paper .footnotes{margin-top:40px;font:var(--t-small)}
+.paper .footnotes hr,.paper hr.fnsep{display:none}
+.paper .footnotes::before{content:"";display:block;width:80px;border-top:1px solid var(--rule);margin-bottom:12px}
+.paper .footnotes ol{padding-left:24px}
+/* tables scroll sideways on narrow screens instead of squeezing */
+.paper .table-wrap{overflow-x:auto;margin-top:16px}
+.paper table{border-collapse:collapse;font:var(--t-small);min-width:560px}
+.paper th,.paper td{padding:8px 10px;text-align:left;vertical-align:top;border-top:1px solid var(--rule)}
+.paper th{font:var(--t-label);font-weight:600;border-top:0}
 /* the tags stay on the links' line: when space runs out they wrap within their group, beside the links, rather than the whole group dropping below */
 .proj .lk .tags{flex:0 1 auto;min-width:min-content}
 /* topic tags (from content.js), on the same line as the links */

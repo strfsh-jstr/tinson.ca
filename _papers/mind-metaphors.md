@@ -1,0 +1,137 @@
+---
+date: 2021-12-10
+context: ARTSSCI 4HS3, McMaster University
+# revised: 2026-01-15    (when you change the web version)
+---
+> "The price of metaphor is eternal vigilance."
+>
+> Arturo Rosenblueth and Norbert Wiener, Quoted R. C. Leowontin, *In the Beginning Was the Word*
+
+> "Truths are illusions about which one has forgotten that they *are* illusions; worn-out metaphors which have become powerless to affect the senses; coins which have their obverse effaced and are no longer of account as coins but merely as metal"
+>
+> Frederich Nietzsche, *On Truth and Falsity in an Extra-Moral Sense*
+
+## Abstract
+
+The history of science is wrought by metaphors and models that frame novel observations of the natural world in terms of familiar concepts. The brain, befit for this kind of abstraction and generalization due to its unwieldy complexity and fleeting observability, has been the subject of many of these metaphors, the most pervasive of which is the 'Mind-as-Machine' metaphor that George Lakoff and Mark Johnson identified as one of many conceptual metaphors in their 1980 book, *Metaphors We Live By*. From tablets and writing to fountains and pumps to clockwork and steam to electricity and light, and finally to computers and information, philosophers and scientists have always used the latest material technology to describe the brain. I believe that starting with the work of Norbert Wiener and the other pioneers of cybernetics, the language of neuroscience and psychology began to seep backwards into the worlds of engineering and computer science. This essay sagas the use of metaphor in describing the mind as a machine, starting from the Greeks and culminating in the 1940's with what I will call *the inversion of the 'Mind-as-Machine' metaphor* from the dawn of cybernetics up until the abandonment of connectionism in 1969.
+
+## 1. Introduction
+
+### 1.1 Conceptual Metaphors
+
+According to psychologist, psychohistorian and consciousness theorist Julian Jaynes (2000), a metaphor consists of two parts: the *metaphrand* (aspects of which he calls *paraphrands*), the thing being explained, and the *metaphier* (aspects of which are called *paraphiers*), the familiar thing. For example, when describing the mind as a computer, the *metaphrand* is the mind, the *metaphier* is the computer, *paraphiers* include processors, memory units, input devices and output devices, and the related *paraphrands* include the prefrontal cortex, the medial temporal, sensory cortex and motor cortex (John 2017). Around the same time, George Lakoff and Mark Johnson first established the idea of the conceptual metaphor in their 1980 essay, *Conceptual Metaphor in Everyday Language.* Conceptual metaphor theory posits that metaphorical concepts "structure what we do and how we understand what we do" (455). They argue that it is association, not classification, that fundamentally structures all human cognition. This position is similar to that of Friedrich Nietzsche (1992/1896) who asks rhetorically, "What therefore is truth? A mobile army of metaphors, metonymies, anthropomorphisms: in short a sum of human relations which became poetically and rhetorically intensified, metamorphosed, adorned, and after long usage seems to a nation fixed, canonic and binding" (63) and of Sir William Hamilton who had the "Kantian view that all human knowledge is of relations rather than of things'' (Cengage 2018).
+
+### 1.2 Metaphors in Science
+
+Scientists have long used metaphors and models to come to understand and communicate about the world around them.[^1] It is commonly understood among scientists that their practice relies on abstraction to make any substantive progress (Rosenblueth & Wiener 1945) and that abstraction and generalization are at the core of their discipline (Maxwell 1881). According to Rosenblueth and Wiener, "no substantial part of the universe is so simple that it can be grasped and controlled without abstraction" (316). As far as historical examples go Niebert and Gropengiesser (2015) put it best:
+
+> "Consider the following constructs where scientists make use of everyday experience to explain their theories. Robert Hooke was the first to denote the cell using the term “cell” when an image of a piece of cork under his microscope reminded him of the small rooms, or cells, occupied by monks in monasteries. Kepler developed his concept of planetary motion by comparison with a clock. Huygens used water waves to theorise that light is wavelike. Arrhenius described the greenhouse effect by referring to his experience with hot pots. In ever new variations, scientists employ experiences from everyday life to understand scientific phenomena" (2).
+
+### 1.3 Some Mind Metaphors
+
+Michael Arbib (1972) points out the two metaphors that dominate contemporary thoughts about the brain. First there is the cybernetic metaphor, “Humans are machines”, and secondly there is the evolutionary metaphor, of “Humans are animals” (vii). There had always been pushback against the conceptual link between human and machine, a product of the materialist implications of scientific discoveries in the 1920's. Much of this push back came from the 'revitalized vitalists' who believed that all living things share some unique spiritual attribute (Verveen 1971; Cobb 2020), a belief that bares much similarity to the Greek concept of the soul, *pneuma* or the Roman physician Galen's theory of "animal spirits". The persistence of the animal and spirit metaphors can be attributed to a lack of a good explanation for the apparent goal-directed phenomena in physiology and behaviour (Cobb 2020). But, as Christof Koch (2019) humorously puts it, "the three-pound, tofulike human brain is by far the most complex chunk of organized active matter in the known universe. But it has to obey the same physical laws as dogs, trees and stars".
+
+Even Rosenblueth, Wiener and Bigelow (1943), pioneers of the field cybernetics, remarked that, "the broad classes of behavior are the same in machines and living organisms", while "specific, narrow classes may be found exclusively in one or the other" (22), going on to point at the absence of a machine that is yet capable of writing Sanskrit-Mandarin dictionaries and the inexistence of an organism that rolls on wheels. However, they point out that the fact that machines are metallic and organisms are colloidal illustrates some of the limitations of this metaphor.
+
+## 2. A Brief Historiography
+
+Much of the writing on the history of the ‘Mind-as-Machine’ metaphor comes out of Britain from the 1970’s onward. This cross section of the literature shows strata of writing reflecting periods of reduced interest in artificial intelligence research, known as AI winters. The two major winters occurred between 1974-1980 and 1987-1993 (Howe 2007).
+
+### 2.1 Connectionism Hibernates During the AI Winter
+
+John C. Marshall was a British cognitive neuropsychologist who, in 1977, wrote the article *Minds, Machines and Metaphor*. In it, he opens with the claim that “it is well-known that between 1945 and 1970 the mind (brain) of man was an electronic computer” (475). Also in 1977, he wrote that the “the primary goal of neurolinguistics can be simply stated: the discipline seeks to understand the form of representation of language in the human brain” (Code & Wallesch 2011, 819). This view seems to be inspired by ideas of symbol manipulation of Alan Turing’s more so than the connectionism of the 1940’s - 1960’s. I believe that much of the pessimism in this era stems from that failure of connectionism and the subsequent AI winter.
+
+John Daugman was a British-American professor of computer vision who wrote *Brain Metaphor and Brain Theory* in 2001. His basic outline of the history of brain metaphor follows a line from embodied spirits and helmsman to hydraulic and mechanical metaphors to electronic and optical metaphors to neural networks and societies of simple automata to the computational metaphor.[^2] His acknowledgement of neural networks and cellular automata as part of the canon of ‘Mind-as-Machine’ metaphors highlights the revival of connectionism in artificial intelligence architecture.
+
+Modern writing on the subject comes from British cognitive science professor, Margaret Boden, who wrote *Mind as Machine: A History of Cognitive Science* in 2006 and British zoology professor, Matthew Cobb, who wrote *The Idea of the Brain* in 2020. Like Marshall and Daugman, Boden and Cobb were trained in disciplines other than history. Their writings reflect both perspectives from their own fields and the overarching fall of symbol manipulation in achieving machine intelligence.
+
+## 3. Mind as Machine
+
+Most concepts, including notions of the mind, are partially understood in terms of other concepts. The mind, for example, has been a machine since at least 430 BC (Marshall 1977) as it *operates*, *grinds*, *gets rusty* and *runs out of steam* (Lakoff and Johnson 2020). Additionally, we are born with *blank slates,* or *tabula rasas.* When we think hard, *gears* are turning and when we don't, we lose our *trains* of thought. When we use mind *maps* to brain *storm brilliant* ideas, a *lightbulb* goes off. The ways in which we think and communicate about the brain and the mind (in both the scientific and philosophical literature as well as everyday speech) have for centuries been dominated by metaphors to the latest and most dominant material technologies of the era. Furthermore, it is evidenced by these vestiges in our (English) language that the phrases we use outlive the eras of the technologies that bore them by so much, that "ontological metaphors like these are so natural and so pervasive in our thought that they are usually taken as self-evident, direct descriptions of mental phenomena" (Lakoff and Johnson 2020, ch. 6).
+
+### 3.1 The Slaten Mind
+
+An appropriate place to start our investigation of the 'Mind-as-Machine' metaphor is with the blank slate. Since writing is the technology on which recorded history is predicated, it's unlikely that we will ever be able to determine precisely what people thought about the brain before it. The persistence of text, compared to oral tradition, represents one paraphier of the Mind-as-Slate. Plato and Aristotle, like the Atomists before them, developed the notion that sensory images impress themselves on the mind like figures on a wax tablet, which Marshall (1977) notes was a "considerable technological advance over carving letters in stone, and, in terms of speedy re-cycling, an advance on papyrus" (478-479). Furthermore, he writes that Aristotle may have even catalogued his own private library of written works, which itself became a metaphor for the organization and storage of ideas in the mind.
+
+### 3.2 The Hydraulic Mind
+
+Philosophers of antiquity frequently used technologies of fluid power such as fountains, pumps and water clocks to allude to ideas of the mind. A. A. Verveen (1971) identifies the water clock in particular, whose history traces continuously from Alexandria, Baghdad, China, and finally into Europe as the first example of a regulator, a concept central to what would later become cybernetics. Early thinkers, like Herophilus circa 300 BC, described the soul as being in a large fluid-filled cavity (Marshall 1977). Another hydraulic model for the brain was the four humours of Hippocratic medicine: phlegm, black bile, yellow bile and blood, an imbalance of which was responsible for all mental dispositions. This later evolved into the Roman physician Galen's theory of "animal spirits", a "highly rarefied fluid that flowed inside the nerves" (Daugman 2001).
+
+One finds pneumatic metaphors of the mind in the Greek *pneuma* (or "breath", from which get the word *pneumatic* itself), which carry patterns from the sense organs and power to the muscles through hollow tubes. Almost the reverse of the slaten model, these hydraulic and pneumatic models worked for describing motivation and movement, but were not a good explanation of storage. This failure for fluid to store information was noted by Immanuel Kant, who wrote that water was not organized, and Karl Popper, who wrote that water can't count (Marshall 1977).
+
+### 3.3 The Mechanical Mind
+
+When Europeans took the water clock and replaced the water with a weight in the 1300's, they made possible an era of clockwork and mechanical metaphors for the mind. In *Traité de l'Homme* [Treatise on Man], Descartes (1664/1662) supposed that he was merely "an open chain of causes and effects" (Verveen 1971, 20), whose own mental experiences were attributed to "the function of the body's organs as clockwork mechanisms" (Daugman 2001, 27). The proliferation of clockwork mechanisms also seminally influenced La Mettrie's (2016/1747) *L'Homme Machine* [Man a Machine], and mathematicians Blaise Pascal, Charles Babbage and Gottfried Leibniz all envisioned mechanical tabulating machines that could reason (Daugman 2001).
+
+Furthermore, railway theories also came into fashion around this time. According to Daugman (2001) Victorian pressurized steam engines underlied Sigmund Freud's construction of the libidinal economy, Kennedy and Wolf (1936) compared the intellectual facilities of their severely aphasic patients to a disused branch railroad, and the philosopher Thomas Hobbes can be cited numerous times here. Firstly, the metaphor of the 'train of thought' as a sequence of connected ideas actually tracks back to his *Leviathan* (Hobbes 1651).[^3] Secondly, his idea that all 'ratiocination', by which he means computation, is comprehended in mind by simply the addition and subtraction would go on to be fundamental to computing (Dyson 2003). Lastly, his description of a commonwealth as a looming 'artificial person' composed of its citizens can be considered a predecessor to ideas of 'cellular automata', 'neural networks', 'connectionism' and 'parallel distribution processing' in both contemporary brain theories and computer science (Daugman 2001).
+
+### 3.4 The Electrical Mind
+
+The advent of electricity brought about new technologies that would spark new metaphors for the brain. The arrival of the telegraph network provided Helmholtz with his working model of nerve physiology. The development of telegraphy and the conceptualization of the human body as a sensorimotor organism both touch on concepts of information transmission and exchange (Hoffman 2003). Similar allusions were made following Alexander Graham Bell's invention of the telephone in 1876. Pearson (1911/1892) compared the brain to "the central office of a telephone exchange, from which wires radiate to the subscribers" (44), a metaphor that would be evoked in imagery of networks of neurons many years later. Later, the invention of reverberating relay circuits and solenoids were used by Donald O. Hebb in his theory of memory (Daugman 2001).
+
+### 3.5 The Digital Mind
+
+Verveen (1971) dispels a myth that the fundamental difference of the first and second industrial revolutions was that the first was because of large-scale industrial application of power sources and the second of data-processing machines. The difference, he notes, is actually that the steam engine could only act as a source of energy since it could only "act while thinking" (or rather think while acting). Digital technologies in their immobility evoke old ideas of the mind as a helmsman controlling a ship, an internal homunculus, or an embodied spirit as well as new cybernetic ideas of control and communication.
+
+Marshall (1977) argues that the embarrassment of models forced a recognition of the distinction between the medium and the message. The specific implementation of the mind, slaten, hydraulic, mechanical or electrical mattered less than the logic of the simulation. It is on this principle that all of modern computing rests. Though they differ in many technical details, modern digital computers have the exact same functionality as a Turing machine,[^4] an idealized model of a computer, at a theoretical level.
+
+## 4. Machine as Mind
+
+### 4.1 Norbert Wiener and the Cybernetic Revolution
+
+Widely acclaimed as a child prodigy, Wiener was psychologically scarred by the brutal attempts to pressure and promote him as such by his father, Leo Wiener, a professor of Slavic languages and literatures at Harvard University (Conway & Siegelman 2006). In adulthood Wiener became renowned as a scientist, establishing and authoring several foundational works in the field of cybernetics, the most notable of which was his 1948 book, *Cybernetics*, after which the *Macy Conferences on Cybernetics* were named. In *Behaviour, Purpose and Teleology*, Norbert Wiener alongside Mexican physician and physiologist Arturo Rosenblueth and American computer engineer Julian Bigelow were among the first to theorize that all intelligent behaviour was the result of feedback mechanisms and could therefore contribute to the creation of artificial intelligence.
+
+### 4.2 The Intelligent Machine
+
+Though ideas of neural networks and cellular automata date back to Hobbes, it was not until the Second World War that the technology became capable of handling such demands. Research into machine intelligence began drawing inspiration from discoveries in psychology, neuroscience and behaviour to create artificial neural networks. Connectionism was one such approach, drawing from research into neurons and neural networks. Briefly summarized some of these early connectionist works included, McCullogh and Pitts 1943 formalization of neurons that were governed by a simple logical calculus, Frank Rosenblatt’s 1957 creation of the perceptron, an artificial neuron combining Hebb’s model of brain cell interaction with Arthur Samuel’s investigations into machine learning (Foote 2021), and Minsky and Papert’s negatively influential *Perceptrons* paper in 1969 (Daugman 2001). Though Rosenblatt kept the field alive with his sheer force of personality, mainstream research ultimately came to an end when *Perceptrons* outlined the limitations of the approach (McCorduck 2004). These pioneers of artificial intelligence set the precedent for the use and overexaggerated misuse of the “Machine-as-Mind'' metaphor that would characterize and plague the study of artificial intelligence to this day.
+
+### 4.3 The Inversion of the 'Mind as Machine' Metaphor[^5]
+
+It should be readily apparent to the reader that metaphors are the most useful when they compare something foreign to something familiar. Similarly, models are only useful when representing something complex as something simple. For models and metaphors of the mind to offer much utility, they have to represent the mind as a mechanism of which the underlying mechanics are well-understood. Historically, the mind has been an appropriate subject as a metaphrand due to its fleeting observability and unwieldy complexity. As time passed however, we learned much more about the intricacies of the brain. At the same time, the computer systems that we built grew exponentially complex and were governed increasingly by black box principles. In the first half of the 21st century with the foundations of artificial intelligence, the way that we began to think and speak about technology, specifically the technology of computers and machine learning, began appropriating language that originated in studies of the mind. With the fall of symbol manipulation, connectionism and the ‘Machine-as-Mind’ metaphor have become the dominant narrative in machine learning research.
+
+## 5. Conclusion
+
+### 5.1 The Limitations of Metaphor
+
+There is much doubt in the possibility that machines will ever be able to convincingly ape human responses and mannerisms, let alone exceed human intelligence and cognitive faculties (Fjelland). Sgouros (2001) argues that the 'digital brain' dogma has actually "forestalled research in what now appear ... to be promising avenues of cognitive science" and that the tremendously appealing metaphors in sociobiology "have long outlasted the science that produced them" (sec. *Outline*). While metaphors and models are useful as poetic tools as well as scientific ones, we must recognize their limitations as clearly as their existence. Many thoughtful scientists remained aware of the risks of metaphorical thinking just as the digital mind metaphor was poised to hijack neuroscience and artificial intelligence studies. Wiener and Rosenblueth, for example, both understood the value of models in science, but also saw their limitations, writing that "The best material model for a cat is another, or preferably the same cat" (320). Yet, as Daugman (2001) points out, "there are many among the forward ranks of theorists today who ask precisely that we not think of computation as just the contemporary metaphor, but instead that we adopt it as the literal description of brain function" (24).
+
+## References
+
+- Arbib, Michael A., and Michael A. Arbib. 1972. *The metaphorical brain; an introduction to cybernetics as artificial intelligence and brain theory*. N.p.: Wiley-Interscience.
+- Boden, Margaret A. 2008. *Mind as Machine: A History of Cognitive Science*. N.p.: Clarendon Press. Libgen.
+- Cengage. 2018. “James Clerk Maxwell.” Encyclopedia.com. <https://www.encyclopedia.com/people/science-and-technology/physics-biographies/james-clerk-maxwell>.
+- Cobb, Matthew. 2020. *The Idea of the Brain: A History*. N.p.: Profile Books. Libgen.
+- Code, Chris. 2006. “The form of representation of language in the brain and the influence of John C. Marshall.” *Aphasiology* 20 (9): 819-822. doi.org/10.1080/02687030600738754.
+- Conway, Flo, and Jim Siegelman. 2006. *Dark Hero of the Information Age: In Search of Norbert Wiener, The Father of Cybernetics*. N.p.: Basic Books. Libgen.
+- De la Mettrie, Julien Offray. 2016. *Man a Machine*. Edited by Mary W. Calkins. N.p.: Man a Machine. <https://www.gutenberg.org/files/52090/52090-h/52090-h.htm>.
+- Descartes, René. 1664. *Treatise on Man*. Translated by P. R. Sloan. Paris. Coretexts.org.
+- Fjelland, Ragnar. 2020. “Why general artificial intelligence will not be realized.” *Humanities and Sciences Communications* 7 (10). <https://doi.org/10.1057/s41599-020-0494-4>.
+- Foote, Keith D. 2021. “A Brief History of Machine Learning - DATAVERSITY.” Dataversity. <https://www.dataversity.net/a-brief-history-of-machine-learning/>.
+- Hobbes, Thomas. 1651. *Leviathan or the Matter, Forme & Power of a Common-wealth Ecclesiastical and Civill*. Libgen.
+- Hoffmann, Christoph. 2003. “Helmholtz' Apparatuses Telegraphy as Working Model of Nerve Physiology.” *Philosophia Scientice* 7 (1). <http://www.numdam.org/article/PHSC_2003__7_1_129_0.pdf>.
+- Howe, Jim. 2007. “School of Informatics: History of Artificial Intelligence at Edinburgh.” School of Informatics. <http://www.inf.ed.ac.uk/about/AIhistory.html>.
+- Jaynes, Julian. 2000. *The Origin of Consciousness in the Breakdown of the Bicameral Mind*. Boston, New York: Houghton Mifflin. Libgen.
+- John, Yohan. 2017. “Putting the "cog" in "cognitive": on the "mind as machine" metaphor.” 3 Quarks Daily. <https://3quarksdaily.com/3quarksdaily/2017/07/mind-your-metaphors.html>.
+- Johnson, Mark, and George Lakoff. 2003. *Metaphors we live by*. N.p.: University of Chicago Press. Libgen.
+- Kennedy, F., and A. Wolf. 1936. “The relationship of intellect to speech defect in aphasic patients.” *Journal of Nervous and Mental Disease* 84:125-145. doi.org/10.1097/00005053-193608000-00001.
+- Koch, Christof. 2019. “Will Machines Ever Become Conscious?” Scientific American. <https://www.scientificamerican.com/article/will-machines-ever-become-conscious/>.
+- Lakoff, George, and Mark Johnson. 1980. “Conceptual Metaphor in Everyday Language.” *The Journal of Philosophy* 77, no. 8 (August): 453-486. <https://doi.org/10.2307/2025464>.
+- Leowontin, Richard C. 2001. “In the Beginning Was the Word.” *Science* 291, no. 5507 (February): 1263-1264. 10.1126/science.1057124.
+- Marshall, John C. 1977. “Minds, Machines and Metaphors.” *Social Studies of Science* 7, no. 4 (November): 475-488. <https://www.jstor.org/stable/284716>.
+- Maxwell, James C. 1881. *An Elementary Treatise on Electricity*. Edited by William Garnett. N.p.: Oxford University Press. Libgen.
+- McCorduck, Pamela. 2004. *Machines Who Think: A Personal Inquiry Into the History and Prospects of Artificial Intelligence*. N.p.: Taylor & Francis.
+- Niebert, Kai, and Harald Gropengiesser. 2015. “Understanding Starts in the Mesocosm: Conceptual metaphor as a framework for external representations in science teaching.” *International Journal of Science Education* 37 (5-6): 903-933. <https://doi.org/10.1080/09500693.2015.1025310>.
+- Nietzsche, Friedrich. 1992. “On Truth and Falsity in an Extra-Moral Sense.” *ETC: A Review of General Semantics* 49, no. 1 (Spring): 58-72. <https://www.jstor.org/stable/42577334>.
+- Pearson, Karl. 1911. *The Grammar of Science*. 3rd ed. London: Adam and Charles Black.
+- Rosenblueth, Arturo, and Norbert Wiener. 1945. “The Role of Models in Science.” *Philosophy of Science* 12 (4): 316-321. <https://www.jstor.org/stable/184253>.
+- Rosenblueth, Arturo, Norbert Wiener, and Julian Bigelow. 1943. “Behavior, Purpose and Teleology.” *Philosophy of Science* 10 (1): 18-24. <https://www.jstor.org/stable/184878>.
+- Sgouros, Jr., Tom. 2001. “The Computer Between My Ears: Science and the Misuse of Metaphor.” Tom Sgouros. <https://www.sgouros.com/meta/metaphor.html>.
+- Verveen, A. A. 1971. “In search of processes: The early history of cybernetics.” *Mathematical Biosciences* 11, no. 102 (June): 5-29. <https://doi.org/10.1016/0025-5564(71)90004-6>.
+- World-Information.Org. 2007. “1950s: The Beginnings of Artificial Intelligence (AI) Research.” World-Information.Org. <http://world-information.org/wio/infostructure/100437611663/100438659360/?ic=100446326158/>.
+{: .refs}
+
+[^1]: In a recursive sense, practices of 'science' themselves adopt metaphor in their own rhetoric. When proponents of emerging or unorthodox fields like Marxism, Freudianism, or even cybernetics for example, claim that their field is a science, they employ metaphor, not classification. This fact remains true, if only obscured, when more well-established fields with stronger associations with 'science', like physics or chemistry make the same claims.
+[^2]: It is around this narrative that the history of the ‘Mind-as-Machine’ portion of this essay is structured, with minor additions and revisions.
+[^3]: Although Hobbes was likely referring to something other than locomotion since he predated the steam engine by about a century
+[^4]: A hypothetical device first described by Alan Turing in 1936 with an infinitely long tape, on which its only functionality is to move a head that reads or writes to the tape one of two symbols, 0 or 1
+[^5]: Hippocrates actually inverted the metaphor of the “Mind-as-Machine” centuries before Wiener. He wrote that, "men do not understand how to observe the invisible by means of the visible. Their techniques resemble the physiological processes of man, but men do not know this. . . Though men understand the technical processes, they fail to understand the natural processes imitated by the technique" (Farrington 1947, 14). However, to avoid execution for his "extraordinarily impoverished and mean concept of humanity", he reversed the metaphor to suggest that "the mind of the gods has taught men to imitate their bodily functions in their techniques."

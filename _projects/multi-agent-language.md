@@ -6,7 +6,7 @@ ongoing: true
 when: 2026
 context: PhD research proposal
 topics:
-- Natural Language Processing
+- NLP
 - Cultural Evolution
 image:
   src: media/images/babel.jpg

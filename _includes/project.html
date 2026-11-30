@@ -3,11 +3,31 @@
   the title) and the pop-outs its write-up opens. data-topics lets projects.html filter it.
     {% include project.html project=p %}                 in a list: the title links to the project's page
     {% include project.html project=p standalone=true %} on the project's page: no title (the page heading is it)
+    ... body=html byline=text                             on the project's page, the paper's full text in place of the
+                                                          summary. The byline replaces the date and context line, and the
+                                                          files join it (the paper's PDF as "Original PDF"); the tags
+                                                          move to the end, as "More on"
 {%- endcomment -%}
 {%- assign p = include.project -%}
 {%- assign when = p.when | append: "" -%}
 <div class="row proj-row{% if include.standalone %} project-page{% endif %}" id="project-{{ p.slug }}" data-topics="{{ p.topics | join: '|' | escape }}">
   <article class="main proj">
+    {%- if include.body %}
+    <div class="st byline">{{ include.byline }}
+      {%- for link in p.links -%}
+        {%- if link.href contains "://" -%}{%- assign href = link.href -%}{%- else -%}{%- assign href = link.href | prepend: "/" | relative_url -%}{%- endif -%}
+        {%- assign label = link.label -%}
+        {%- if link.href contains "media/papers/" and link.href contains ".pdf" -%}{%- assign label = "Original PDF ↗" -%}{%- endif %} · <a href="{{ href | escape }}">{{ label | escape }}</a>
+      {%- endfor -%}
+    </div>
+    {{ include.body }}
+    {%- if p.topics.size > 0 %}
+    <div class="more-on">
+      <h2 class="lbl">More on</h2>
+      <ul class="tags" aria-label="Topics">{% for topic in p.topics %}<li><a href="{{ "/projects.html" | relative_url }}?topic={{ topic | url_encode }}">{{ topic | escape }}</a></li>{% endfor %}</ul>
+    </div>
+    {%- endif %}
+    {%- else %}
     <div class="st"><b>{% if when contains "-" %}{{ when | append: "-01" | date: "%B %Y" }}{% else %}{{ when }}{% endif %}{% if p.ongoing %} – ongoing{% endif %}</b> · {{ p.context | escape }}</div>
     {%- unless include.standalone %}
     <h3><a class="pt" href="{{ p.url | relative_url }}"{% if p.image %} data-pop="{{ p.slug }}"{% endif %}>{{ p.title | escape }}</a></h3>
@@ -22,11 +42,14 @@
         <ul class="tags" aria-label="Topics">{% for topic in p.topics %}<li><a href="{{ "/projects.html" | relative_url }}?topic={{ topic | url_encode }}">{{ topic | escape }}</a></li>{% endfor %}</ul>
       {%- endif -%}
     </div>
+    {%- endif %}
   </article>
-  {%- if p.popouts or p.image and include.standalone != true %}
+  {%- comment -%} the summary's pop-outs aren't needed when the paper replaces it {%- endcomment -%}
+  {%- assign popouts = p.popouts -%}{%- if include.body -%}{%- assign popouts = nil -%}{%- endif -%}
+  {%- if popouts or p.image and include.standalone != true %}
   <aside class="side" aria-label="Figures">
     {%- if p.image and include.standalone != true -%}{% include image-popout.html key=p.slug image=p.image style="top:20px" %}{%- endif -%}
-    {%- for popout in p.popouts -%}
+    {%- for popout in popouts -%}
       {%- assign popout_key = p.slug | append: "-" | append: popout[0] -%}
       {%- assign def = popout[1] -%}
       {%- if def.image -%}
