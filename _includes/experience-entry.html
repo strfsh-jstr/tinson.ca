@@ -1,0 +1,7 @@
+{%- comment -%} One education or role entry, from _data/experience.yml {%- endcomment -%}
+{%- assign e = include.entry -%}
+{%- if e.project -%}{%- assign project = site.projects | where: "slug", e.project | first -%}{%- else -%}{%- assign project = nil -%}{%- endif -%}
+<div class="entry"><span class="when">{{ e.when | escape }}</span><div>
+  <div class="what">{% if e.href %}<a href="{{ e.href | escape }}" target="_blank" rel="noopener">{{ e.title | escape }} ↗</a>{% else %}{{ e.title | escape }}{% endif %}</div>
+  <div class="where">{{ e.details | join: " · " | escape }}{% if project %}{% if e.details.size > 0 %} · {% endif %}{{ e.projectLabel | default: "Project" | escape }}: {{ project.title | escape }}{% endif %}</div>
+</div></div>

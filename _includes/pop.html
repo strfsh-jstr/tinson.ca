@@ -1,0 +1,6 @@
+{%- comment -%}
+  In a project's write-up: words that open one of the project's pop-outs.
+    {% include pop.html key="byQuestion" text="prompts" %}
+  opens the pop-out under `popouts: byQuestion:` in that project's front matter.
+{%- endcomment -%}
+<button type="button" class="anchor" data-pop="{{ page.slug }}-{{ include.key }}">{{ include.text }}</button>

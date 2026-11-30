@@ -1,0 +1,62 @@
+# THEMES AND TOPICS on the map, and the topics projects are tagged with.
+#
+# Themes go clockwise round the map from the upper left, in this order.
+# Each theme's topics fan out clockwise in the order listed. Put topics that
+# share a project next to each other, on the side facing any partner topic
+# in a neighbouring theme.
+#
+# A topic is usually just its name. To give it an image, write it as
+#   - name: Ordinary Language
+#     image: { src: ..., alt: ..., caption: ... }
+# A topic listed under two themes is drawn once and linked to both.
+# Topics are also the tags on projects: spell them the same everywhere.
+# Write every name in Title Case.
+#
+# An image has: src (the file), alt (a description for people who can't see
+# it), caption, and optionally width (pixels; default 240) and framed: true
+# (a white background and border, for charts and tables).
+
+- name: Technology
+  topics:
+  - Cybernetics
+  - Analog Computing
+  - Interpretability
+  - Evaluations
+  - Safety
+  - Natural Language Processing
+  image:
+    src: media/images/black-flag.jpg
+    alt: Dark painting of strange grey flying machines, part aircraft and part furniture, drifting over a flat darkened landscape
+    caption: Le Drapeau noir (1937), René Magritte
+- name: Language
+  topics:
+  - Cultural Evolution
+  - Semiotics
+  - name: Ordinary Language
+    image:
+      src: media/images/wittgenstein.jpg
+      alt: 'Black-and-white film still: a man in braces and a belt stands with white bat-like wings spread behind him, holding a cable in each hand'
+      caption: Still from Wittgenstein (1993), Derek Jarman
+      width: 200
+  - Metaphor
+  - Natural Language Processing
+- name: Governance
+  topics:
+  - Regulation
+  - name: Power Concentration
+    image:
+      src: media/images/leviathan.jpg
+      alt: Engraving of a crowned giant whose body is made of hundreds of small people, holding a sword and a crozier above hills and a walled town
+      caption: Frontispiece of Leviathan (1651), Thomas Hobbes
+  - International Cooperation
+- name: Foundations
+  topics:
+  - Analytic Philosophy
+  - Constructivism
+  - Finitism
+  - Formal Logic
+- name: Culture
+  topics:
+  - Food
+  - Photography
+  - Design

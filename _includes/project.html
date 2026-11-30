@@ -1,0 +1,43 @@
+{%- comment -%}
+  One project in a list: date and context, title, write-up, links and tags, and in the margin its image
+  (popping out from the title) and the pop-outs its write-up opens. data-topics lets projects.html filter it.
+{%- endcomment -%}
+{%- assign p = include.project -%}
+{%- assign when = p.when | append: "" -%}
+<div class="row" id="project-{{ p.slug }}" data-topics="{{ p.topics | join: '|' | escape }}" style="padding-top:30px">
+  <article class="main proj">
+    <div class="st"><b>{% if when contains "-" %}{{ when | append: "-01" | date: "%B %Y" }}{% else %}{{ when }}{% endif %}{% if p.ongoing %} – ongoing{% endif %}</b> · {{ p.context | escape }}</div>
+    <h3>
+      {%- if p.links and p.links.size > 0 -%}
+        <a class="pt" href="{{ p.links[0].href | escape }}"{% if p.image %} data-pop="{{ p.slug }}"{% endif %}>{{ p.title | escape }}</a>
+      {%- elsif p.image -%}
+        <span class="pt" data-pop="{{ p.slug }}" tabindex="0">{{ p.title | escape }}</span>
+      {%- else -%}
+        {{ p.title | escape }}
+      {%- endif -%}
+    </h3>
+    {{ p.content }}
+    <div class="lk">
+      {%- for link in p.links -%}<a href="{{ link.href | escape }}">{{ link.label | escape }}</a>{%- endfor -%}
+      {%- if p.topics.size > 0 -%}
+        <ul class="tags" aria-label="Topics">{% for topic in p.topics %}<li><a href="projects.html?topic={{ topic | url_encode }}">{{ topic | escape }}</a></li>{% endfor %}</ul>
+      {%- endif -%}
+    </div>
+  </article>
+  {%- if p.image or p.popouts %}
+  <aside class="side" aria-label="Figures">
+    {%- if p.image -%}{% include image-popout.html key=p.slug image=p.image style="top:20px" %}{%- endif -%}
+    {%- for popout in p.popouts -%}
+      {%- assign popout_key = p.slug | append: "-" | append: popout[0] -%}
+      {%- assign def = popout[1] -%}
+      {%- if def.image -%}
+        {% include image-popout.html key=popout_key image=def.image %}
+      {%- elsif def.quote -%}
+        <figure class="pop quote" id="pop-{{ popout_key }}"><blockquote>“{{ def.quote | escape }}”</blockquote>{% if def.caption %}<figcaption class="cap">{{ def.caption | escape }}</figcaption>{% endif %}</figure>
+      {%- elsif def.excerpt -%}
+        <figure class="pop excerpt" id="pop-{{ popout_key }}"><pre>{{ def.excerpt | escape }}</pre>{% if def.caption %}<figcaption class="cap">{{ def.caption | escape }}</figcaption>{% endif %}</figure>
+      {%- endif -%}
+    {%- endfor -%}
+  </aside>
+  {%- endif %}
+</div>

@@ -1,1 +1,7 @@
 media/originals/
+# Jekyll's build output and caches
+_site/
+.jekyll-cache/
+.jekyll-metadata
+.sass-cache/
+vendor/

@@ -1,0 +1,36 @@
+# LINK PREVIEWS: a saved screenshot (media/previews/<file>.jpg) that pops out
+# from every link to that address. Re-capture when a site changes.
+
+- href: https://publicpolicy.mcmaster.ca/digital/
+  file: mppds
+  caption: McMaster Public Policy · Digital Society
+- href: https://artsci.mcmaster.ca/
+  file: artsci
+  caption: McMaster Arts & Science
+- href: https://aished.org/
+  file: aished
+  caption: AI Safety Hub Edinburgh
+- href: https://www.mcmasterai.ca/
+  file: mcmasterai
+  caption: McMaster AI Society
+- href: https://sassweb2020.wixsite.com/temp
+  file: sass
+  caption: Society of Arts & Science Students
+- href: media/papers/academic-capture.pdf
+  file: academic-capture
+  caption: Academic Capture in AI Research
+- href: media/papers/aida-analysis.pdf
+  file: aida-analysis
+  caption: 'A Pound of Cure: The Dramatic Pitfalls of the AIDA'
+- href: media/papers/human-validation.pdf
+  file: human-validation
+  caption: 'Even Further Beyond the Turing Test: Crowdsourcing Alternatives for Human Validation'
+- href: https://www.nature.com/articles/s41586-025-09937-5
+  file: nature-betley
+  caption: Betley et al. (2026) · Nature
+- href: https://metr.org/blog/2026-08-26-openai-hugging-face-incident-investigation/
+  file: metr-hf
+  caption: METR · Hugging Face incident investigation
+- href: https://www.parl.ca/legisinfo/en/bill/44-1/c-27
+  file: c27
+  caption: Parliament of Canada · Bill C-27

@@ -1,0 +1,22 @@
+# Site settings for Jekyll, which GitHub Pages runs on every push.
+title: Tinson Chen
+url: https://tinson.ca
+
+# projects live in _projects/, one Markdown file each. They are listed on the
+# homepage and projects.html; set output to true to give each its own page
+collections:
+  projects:
+    output: false
+
+markdown: kramdown
+kramdown:
+  input: GFM
+
+# not published
+exclude:
+  - README.md
+  - Gemfile
+  - Gemfile.lock
+  - vendor
+  - .gitignore
+  - media/originals

@@ -1,0 +1,281 @@
+/* ============================================================================
+   SITE-WIDE SCRIPT
+   Shared helpers, pop-outs, link previews, the Edinburgh clock, the header and
+   the contact link.
+
+   Load order: js/site-data.js (written by Jekyll from _data/ and _projects/) -> js/site.js -> the page's own scripts
+   The later files use the shared helpers defined at the top of this file.
+   Everything else here sits in its own block so its names stay private.
+   ========================================================================== */
+
+/* ---------------------------------------------------------------------------
+   1. Shared helpers (used by projects.js and map.js)
+   --------------------------------------------------------------------------- */
+
+/** Escape text for safe use inside HTML. */
+const escapeHtml = (text) =>
+  String(text).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+const prefersReducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/** The HTML for an image pop-out (an `image` from _data/ or _projects/), with id "pop-<key>". */
+const imagePopoutHtml = (key, image, style = "") => {
+  const width = image.width || 240;
+  const frame = image.framed ? ";background:#fff;border:1px solid var(--rule)" : "";
+  return `<figure class="pop" id="pop-${escapeHtml(key)}"${style ? ` style="${style}"` : ""}>` +
+    `<img src="${escapeHtml(image.src)}" alt="${escapeHtml(image.alt)}" style="display:block;width:${width}px;height:auto${frame}">` +
+    `<figcaption class="cap">${escapeHtml(image.caption)}</figcaption></figure>`;
+};
+
+/* ---------------------------------------------------------------------------
+   2. Pop-outs
+   A trigger has data-pop="<key>"; its pop-out is the element with id "pop-<key>".
+   Shown only while hovered or focused; a tap toggles it on touch screens.
+
+   Where a pop-out opens depends on what opened it:
+   - from the reading column (wide screens): into the nearer margin, level with the link
+   - from the map, or on narrow screens: as a card just under the trigger
+   - anything else (the header name): wherever its CSS puts it
+   It never runs into the footer.
+   --------------------------------------------------------------------------- */
+
+const narrowScreen = matchMedia("(max-width:1100px)");
+const POPOUT_GAP = 48; // space between the reading column and a margin pop-out
+const EDGE = 12;       // minimum distance from the window edge
+const MIN_MARGIN_IMAGE = 200; // a wide image shrinks to fit the margin, but no smaller than this (then it opens below instead)
+
+/** Position a pop-out relative to the element that opened it. */
+const positionPopout = (popout, trigger) => {
+  if (popout.dataset.top === undefined) popout.dataset.top = popout.style.top; // remember the CSS position
+  popout.classList.remove("below", "lside");
+  const fitted = popout.querySelector("img[data-full-width]");
+  if (fitted) fitted.style.width = fitted.dataset.fullWidth; // undo any shrinking to fit a margin
+
+  const parentBox = (popout.offsetParent || document.body).getBoundingClientRect();
+  const triggerBox = trigger.getBoundingClientRect();
+
+  const placeUnder = () => {
+    popout.classList.add("below");
+    const width = popout.offsetWidth;
+    const left = Math.max(EDGE, Math.min(innerWidth - width - EDGE, triggerBox.left + triggerBox.width / 2 - width / 2));
+    popout.style.top = triggerBox.bottom - parentBox.top + 8 + "px";
+    popout.style.left = left - parentBox.left + "px";
+  };
+
+  if (narrowScreen.matches || trigger.closest("#g")) return placeUnder();
+
+  const column = trigger.closest(".main");
+  if (column) {
+    const columnBox = column.getBoundingClientRect();
+    const toLeft = triggerBox.left + triggerBox.width / 2 < columnBox.left + columnBox.width / 2;
+    /* a wide image (a chart, say) shrinks to fit the margin, down to MIN_MARGIN_IMAGE; it's restored to its
+       full width first, so it never grows past it and a wider window gets a bigger image */
+    const img = popout.querySelector("img");
+    if (img) {
+      if (img.dataset.fullWidth === undefined) img.dataset.fullWidth = img.style.width;
+      img.style.width = img.dataset.fullWidth;
+      const margin = Math.floor(toLeft ? columnBox.left - POPOUT_GAP - EDGE : innerWidth - EDGE - columnBox.right - POPOUT_GAP) - 1;
+      const around = popout.offsetWidth - parseFloat(img.style.width || img.offsetWidth); // borders, padding
+      if (popout.offsetWidth > margin && margin - around >= MIN_MARGIN_IMAGE) img.style.width = margin - around + "px";
+    }
+    const width = popout.offsetWidth;
+    const left = toLeft ? columnBox.left - POPOUT_GAP - width : columnBox.right + POPOUT_GAP;
+    if (left < EDGE || left + width > innerWidth - EDGE) return placeUnder();
+    popout.classList.toggle("lside", toLeft);
+    popout.style.top = triggerBox.top - parentBox.top + "px";
+    popout.style.left = left - parentBox.left + "px";
+    return;
+  }
+
+  popout.style.top = popout.dataset.top;
+  popout.style.left = "";
+};
+
+/** Position a pop-out, then keep it clear of the footer: above its trigger if it was under it, otherwise lifted. */
+const placePopout = (popout, trigger) => {
+  positionPopout(popout, trigger);
+  const footerTop = document.getElementById("foot").getBoundingClientRect().top;
+  const box = popout.getBoundingClientRect();
+  const overlap = box.bottom - (footerTop - EDGE);
+  if (overlap <= 0) return;
+
+  const top = parseFloat(getComputedStyle(popout).top);
+  if (popout.classList.contains("below")) {
+    const triggerBox = trigger.getBoundingClientRect();
+    popout.style.top = top - (box.top - (triggerBox.top - 8 - box.height)) + "px";
+  } else {
+    popout.style.top = top - overlap + "px";
+  }
+};
+
+/** Show or hide the pop-out with this key. Map nodes (.n) manage their own highlight. */
+const setPopout = (key, on, trigger) => {
+  const popout = document.getElementById("pop-" + key);
+  if (!popout) return;
+  popout.classList.toggle("on", on);
+  if (on) placePopout(popout, trigger || document.querySelector(`[data-pop="${key}"]`));
+  /* highlight only the trigger that opened it: a project's title and its "Read the paper" link can share a pop-out,
+     and hovering one shouldn't light up the other. Closing clears them all */
+  document.querySelectorAll(`[data-pop="${key}"]:not(.n)`).forEach((el) => el.classList.toggle("on", on && (!trigger || el === trigger)));
+};
+
+/** Wire hover, focus and tap on every pop-out trigger outside the map (map.js wires its own nodes). */
+const wirePopoutTriggers = (root = document) => {
+  root.querySelectorAll("[data-pop]:not(.n)").forEach((trigger) => {
+    const key = trigger.dataset.pop;
+    trigger.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") setPopout(key, true, trigger); });
+    trigger.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") setPopout(key, false); });
+    trigger.addEventListener("focus", () => { if (trigger.matches(":focus-visible")) setPopout(key, true, trigger); });
+    trigger.addEventListener("blur", () => setPopout(key, false));
+    /* on touch, a tap toggles the pop-out; a real link just opens */
+    trigger.addEventListener("pointerup", (e) => {
+      const isRealLink = trigger.tagName === "A" && trigger.getAttribute("href") !== "#";
+      if (e.pointerType === "mouse" || isRealLink) return;
+      const popout = document.getElementById("pop-" + key);
+      setPopout(key, !popout.classList.contains("on"), trigger);
+    });
+  });
+};
+
+/* a tap or click anywhere else closes every open pop-out */
+document.addEventListener("pointerdown", (e) => {
+  if (e.target.closest("[data-pop],.pop")) return;
+  document.querySelectorAll(".pop.on").forEach((p) => setPopout(p.id.slice("pop-".length), false));
+});
+
+/* ---------------------------------------------------------------------------
+   3. Link previews (SITE.linkPreviews, from _data/link_previews.yml)
+   A saved screenshot of a page, shown as a pop-out on every link to that
+   address. On touch screens the link just opens.
+   --------------------------------------------------------------------------- */
+
+const addLinkPreviews = (root = document) => {
+  const previewFor = Object.fromEntries(SITE.linkPreviews.map((p) => [p.href, p]));
+  root.querySelectorAll("a[href]").forEach((link) => {
+    const preview = previewFor[link.getAttribute("href")];
+    if (!preview || link.dataset.pop) return;
+    const key = "lk-" + preview.file;
+    link.dataset.pop = key;
+    if (document.getElementById("pop-" + key)) return; // one pop-out per address, shared by its links
+
+    const figure = document.createElement("figure");
+    figure.className = "pop";
+    figure.id = "pop-" + key;
+    figure.innerHTML = `<img src="media/previews/${preview.file}.jpg" width="240" alt="Preview of ${escapeHtml(preview.caption)}" style="display:block;width:240px;height:auto;border:1px solid var(--rule)"><figcaption class="cap">${escapeHtml(preview.caption)}</figcaption>`;
+    document.body.appendChild(figure);
+  });
+};
+
+/* ---------------------------------------------------------------------------
+   4. Edinburgh clock (pop-out #pop-time)
+   The time there, with ticking seconds so it reads as live; its zone (GMT or
+   BST); the day; and how far ahead or behind the visitor it is. Updates while open.
+   --------------------------------------------------------------------------- */
+{
+  const clock = document.getElementById("pop-time");
+  const ZONE = "Europe/London";
+  const visitorZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const part = (selector) => clock.querySelector(selector);
+
+  const partsIn = (date, options) =>
+    Object.fromEntries(new Intl.DateTimeFormat("en-GB", options).formatToParts(date).map((p) => [p.type, p.value]));
+
+  /** The wall-clock time in a zone, as a UTC timestamp (to compare two zones). */
+  const wallClock = (date, timeZone) => {
+    const p = partsIn(date, { timeZone, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
+    return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute);
+  };
+
+  const tick = () => {
+    const now = new Date();
+    const time = partsIn(now, { timeZone: ZONE, hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+    part(".clk-h").textContent = time.hour;
+    part(".clk-m").textContent = time.minute;
+    part(".clk-s").textContent = ":" + String(now.getUTCSeconds()).padStart(2, "0");
+    part(".clk-z").textContent = partsIn(now, { timeZone: ZONE, timeZoneName: "short" }).timeZoneName || "";
+    part(".clk-d").textContent =
+      new Intl.DateTimeFormat("en-GB", { timeZone: ZONE, weekday: "long", day: "numeric", month: "long" }).format(now) + ", in Edinburgh";
+
+    /* difference in hours, to the nearest half hour */
+    const hours = Math.round((wallClock(now, ZONE) - wallClock(now, visitorZone)) / 18e5) / 2;
+    const amount = Math.abs(hours);
+    const unit = amount === 1 ? "hour" : "hours";
+    part(".clk-rel").textContent =
+      hours === 0 ? "Same time as you" : `${amount} ${unit} ${hours > 0 ? "ahead of" : "behind"} you`;
+  };
+
+  if (clock) {
+    tick();
+    setInterval(() => { if (clock.classList.contains("on")) tick(); }, 1000);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   5. Header and in-page links
+   --------------------------------------------------------------------------- */
+{
+  const header = document.getElementById("top");
+  const footer = document.getElementById("foot");
+  const contactRow = document.getElementById("contact");
+
+  /* header gains a rule once the page scrolls. At the end of a long page it steps aside for the footer
+     (which repeats its links), but only after the reader has scrolled at least a screen: on a short page,
+     where the footer is in view from the start, the header always stays */
+  let footerInView = false;
+  const update = () => {
+    header.classList.toggle("scrolled", scrollY > 8);
+    header.classList.toggle("away", footerInView && scrollY >= innerHeight);
+  };
+  addEventListener("scroll", update, { passive: true });
+  addEventListener("resize", update);
+  update();
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver((entries) => { footerInView = entries[0].isIntersecting; update(); }, {
+      rootMargin: "0px 0px -40px 0px"
+    }).observe(footer);
+  }
+
+  /* "Contact" links scroll the contact row to the middle of the screen, then flash it */
+  const flashContact = () => {
+    if (!contactRow) return; // only the homepage has one
+    contactRow.classList.remove("ping");
+    void contactRow.offsetWidth; // restart the animation
+    contactRow.classList.add("ping");
+    setTimeout(() => contactRow.classList.remove("ping"), 1000);
+  };
+
+  document.querySelectorAll('a[href="#contact"]').forEach((link) =>
+    link.addEventListener("click", (e) => {
+      e.preventDefault();
+      const instant = prefersReducedMotion();
+      contactRow.scrollIntoView({ block: "center", behavior: instant ? "auto" : "smooth" });
+      let flashed = false;
+      const flashOnce = () => { if (!flashed) { flashed = true; flashContact(); } };
+      if ("onscrollend" in window) addEventListener("scrollend", flashOnce, { once: true });
+      setTimeout(flashOnce, instant ? 0 : 700); // fallback if scrollend never fires
+    })
+  );
+  if (location.hash === "#contact") setTimeout(flashContact, 300);
+
+  /* "back to top" links scroll up and clear the address bar's #hash */
+  document.querySelectorAll('a[href="#top"]').forEach((link) =>
+    link.addEventListener("click", (e) => {
+      e.preventDefault();
+      scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+      if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+    })
+  );
+}
+
+/* ---------------------------------------------------------------------------
+   6. Start-up, once the other scripts have run (so the map's
+   pop-outs are on the page): link previews, then pop-out triggers, then
+   placeholder links.
+   --------------------------------------------------------------------------- */
+document.addEventListener("DOMContentLoaded", () => {
+  /* links in project write-ups that leave the site open in a new tab */
+  document.querySelectorAll('.proj p a[href^="http"]').forEach((link) => { link.target = "_blank"; link.rel = "noopener"; });
+  addLinkPreviews();
+  wirePopoutTriggers();
+  document.querySelectorAll('a[href="#"]').forEach((link) => link.addEventListener("click", (e) => e.preventDefault()));
+});

@@ -1,0 +1,4 @@
+{%- comment -%} An image pop-out, id "pop-<key>": include.image has src, alt, caption, and optionally width and framed {%- endcomment -%}
+{%- assign img = include.image -%}
+{%- assign width = img.width | default: 240 -%}
+<figure class="pop" id="pop-{{ include.key }}"{% if include.style %} style="{{ include.style }}"{% endif %}><img src="{{ img.src | escape }}" alt="{{ img.alt | escape }}" style="display:block;width:{{ width }}px;height:auto{% if img.framed %};background:#fff;border:1px solid var(--rule){% endif %}"><figcaption class="cap">{{ img.caption | escape }}</figcaption></figure>

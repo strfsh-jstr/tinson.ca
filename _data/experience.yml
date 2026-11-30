@@ -1,0 +1,40 @@
+# EXPERIENCE: education and roles, newest first. Each entry has:
+#   when      the years, e.g. "2019–2023" or "2025–"
+#   title     the programme or organisation
+#   href      (optional) its website
+#   details   the line underneath, as parts joined by " · "
+#   project   (optional) a project's file name in _projects/ (without .md),
+#             shown after the details as "<projectLabel>: <its title>"
+#   projectLabel  (with project) e.g. "Capstone Project"
+
+education:
+- when: 2023–2024
+  title: Master of Public Policy in Digital Society (MPP-DS)
+  href: https://publicpolicy.mcmaster.ca/digital/
+  details:
+  - McMaster University
+  project: academic-capture
+  projectLabel: Capstone Project
+- when: 2019–2023
+  title: Honours Arts & Science and Computer Science (B. Arts Sc.)
+  href: https://artsci.mcmaster.ca/
+  details:
+  - McMaster University
+  - Summa Cum Laude
+  - Minor in Linguistics
+roles:
+- when: 2025–
+  title: AI Safety Hub Edinburgh
+  href: https://aished.org/
+  details:
+  - Organiser (2026–)
+- when: 2021–23
+  title: McMaster AI Society
+  href: https://www.mcmasterai.ca/
+  details:
+  - VP Engagement (2022–2023), Humanities and Social Science Coordinator (2021–2022)
+- when: 2019–23
+  title: Society of Arts & Science Students
+  href: https://sassweb2020.wixsite.com/temp
+  details:
+  - President (2022–2023), Senior Program Advisor (2021–2022), Level Rep (2019–2021)

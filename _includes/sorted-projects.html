@@ -1,0 +1,17 @@
+{%- comment -%}
+  Sets `sorted_keys`: one key per project that has a write-up, newest first. Ongoing projects come first,
+  then by `when` (a year, or "2024-04" for a month, which counts as later than the year alone).
+  Projects with the same date keep their file order. Each key ends in the project's position in
+  site.projects:  {% assign i = sort_key | split: "|" | last | plus: 0 %}{% assign project = site.projects[i] %}
+{%- endcomment -%}
+{%- assign sort_keys = "" -%}
+{%- for p in site.projects -%}
+  {%- assign text = p.content | strip_html | strip -%}
+  {%- if text == "" -%}{%- continue -%}{%- endif -%}
+  {%- assign when = p.when | append: "" -%}
+  {%- if when.size == 4 -%}{%- assign when = when | append: "-00" -%}{%- endif -%}
+  {%- if p.ongoing -%}{%- assign ongoing = "1" -%}{%- else -%}{%- assign ongoing = "0" -%}{%- endif -%}
+  {%- assign tie = 1000 | minus: forloop.index0 -%}
+  {%- assign sort_keys = sort_keys | append: ongoing | append: "|" | append: when | append: "|" | append: tie | append: "|" | append: forloop.index0 | append: ";" -%}
+{%- endfor -%}
+{%- assign sorted_keys = sort_keys | split: ";" | sort | reverse -%}
