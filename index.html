@@ -4,7 +4,7 @@ title: Tinson Chen
 description: Tinson Chen is a generalist, technologist and wonk based in Edinburgh, working on language, policy and AI.
 og_description: Generalist, technologist, wonk. Working on language, policy and AI, from Edinburgh.
 scripts:
-  - js/map.js
+  - /js/map.js
 ---
 <section class="mapbox" id="map" aria-label="Interests">
   <div class="fig"><svg id="g" role="group" aria-label="Map of interests. Tinson at the centre, linked to its themes. Select a theme to show its topics"><g id="edges"></g><g id="nodes"></g></svg><button type="button" class="mapreset" id="mapreset" aria-label="Reset map: close all open themes and topics"><span aria-hidden="true">↺</span></button></div>
@@ -21,7 +21,7 @@ scripts:
   </div>
   <!-- map.js adds the map's image pop-outs (from _data/themes.yml and _projects/) to this margin -->
   <aside class="side" id="map-figures" aria-label="Pictures"><figure class="pop" id="pop-me">
-    <img src="media/site/profile.jpg" width="200" height="250" alt="Tinson Chen smiling outdoors in a dark jacket, long dark hair and round glasses, with snow-capped hills behind" style="display:block;width:200px;height:auto">
+    <img src="{{ "/media/site/profile.jpg" | relative_url }}" width="200" height="250" alt="Tinson Chen smiling outdoors in a dark jacket, long dark hair and round glasses, with snow-capped hills behind" style="display:block;width:200px;height:auto">
     <figcaption class="cap">Tinson Chen: generalist, technologist, wonk.</figcaption>
   </figure>
   <figure class="pop clock" id="pop-time">
@@ -38,7 +38,7 @@ scripts:
 <section id="cv" aria-labelledby="cv-title">
   <div class="row" style="padding-top:104px">
     <div class="main">
-      <div class="sechead"><h2 id="cv-title" class="title">Experience</h2><a href="media/site/tinson-chen-cv.pdf" download>CV <span aria-hidden="true">↓</span></a></div>
+      <div class="sechead"><h2 id="cv-title" class="title">Experience</h2><a href="{{ "/media/site/tinson-chen-cv.pdf" | relative_url }}" download>CV <span aria-hidden="true">↓</span></a></div>
       <h3 class="lbl">Education</h3>
       {%- for entry in site.data.experience.education %}
       {% include experience-entry.html entry=entry %}
@@ -57,7 +57,8 @@ scripts:
 
 <section id="projects" aria-labelledby="projects-title">
   <div class="row" style="padding-top:104px">
-    <div class="main"><div class="sechead"><h2 id="projects-title" class="title">Projects</h2><a href="projects.html">All projects <span aria-hidden="true">→</span></a></div></div>
+    <div class="main"><div class="sechead"><h2 id="projects-title" class="title">Projects</h2><a href="{{ "/projects.html" | relative_url }}">All projects <span aria-hidden="true">→</span></a></div>
+      <h3 class="lbl">Featured</h3></div>
   </div>
   <div id="plist" data-show="featured">
   {%- comment -%} the projects marked featured, newest first; if none are, the newest three {%- endcomment -%}
@@ -73,7 +74,7 @@ scripts:
   {% include project.html project=project %}
   {%- endfor %}
   {%- if shown < sorted_keys.size %}
-  <div class="row more"><div class="main"><a href="projects.html">See all {{ sorted_keys.size }} projects <span aria-hidden="true">→</span></a></div></div>
+  <div class="row more"><div class="main"><a href="{{ "/projects.html" | relative_url }}">See all {{ sorted_keys.size }} projects <span aria-hidden="true">→</span></a></div></div>
   {%- endif %}
   </div>
 </section>

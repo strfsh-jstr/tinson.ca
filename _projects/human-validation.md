@@ -1,5 +1,5 @@
 ---
-title: Human Validation Robust to Advancing AI
+title: Crowdsourcing Human Validation Robust to Advancing AI
 shortTitle: Human Validation
 when: 2023
 context: Research proposal, McMaster University

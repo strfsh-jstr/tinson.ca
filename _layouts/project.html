@@ -1,0 +1,26 @@
+---
+layout: default
+---
+{%- comment -%}
+  A project's own page (/projects/<file name>/), from its file in _projects/. The title is the page heading,
+  and the project's image (the one that pops out from its title in the lists) is shown under it.
+{%- endcomment -%}
+<section aria-labelledby="project-title">
+  {%- comment -%} the return link sits on its own line above the title, so long titles get the column's full width {%- endcomment %}
+  <div class="row" style="padding-top:72px">
+    <div class="main">
+      <div class="backlink"><a href="{{ "/projects.html" | relative_url }}"><span aria-hidden="true">←</span> All projects</a></div>
+      <div class="sechead"><h1 id="project-title" class="title project-title">{{ page.title | escape }}</h1></div>
+    </div>
+  </div>
+  {%- if page.image %}
+  {%- assign img = page.image %}
+  <div class="row">
+    <figure class="main project-figure">
+      <img src="{{ img.src | prepend: "/" | relative_url | escape }}" alt="{{ img.alt | escape }}"{% if img.framed %} class="framed"{% endif %}>
+      <figcaption class="cap">{{ img.caption | escape }}</figcaption>
+    </figure>
+  </div>
+  {%- endif %}
+  {% include project.html project=page standalone=true %}
+</section>

@@ -2,5 +2,5 @@
 {%- if include.home -%}
 <a href="#cv">Experience</a><a href="#projects">Projects</a><a href="#contact">Contact</a>
 {%- else -%}
-<a href="index.html#cv">Experience</a><a href="projects.html"{% if page.url == "/projects.html" %} aria-current="page"{% endif %}>Projects</a><a href="index.html#contact">Contact</a>
+<a href="{{ "/#cv" | relative_url }}">Experience</a><a href="{{ "/projects.html" | relative_url }}"{% if page.url == "/projects.html" or page.collection == "projects" %} aria-current="page"{% endif %}>Projects</a><a href="{{ "/#contact" | relative_url }}">Contact</a>
 {%- endif -%}

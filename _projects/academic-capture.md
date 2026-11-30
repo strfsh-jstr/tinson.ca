@@ -1,5 +1,6 @@
 ---
-title: Academic Capture in AI Research
+title: Preventing Academic Capture in AI Research
+shortTitle: Academic Capture
 featured: true
 when: 2024
 context: MPP capstone, McMaster University
@@ -9,6 +10,8 @@ topics:
 links:
 - label: Read the paper (PDF) ↗
   href: media/papers/academic-capture.pdf
+- label: Slides (PowerPoint) ↓
+  href: media/papers/academic-capture-slides.pptx
 image:
   src: media/figures/academic-capture-alternatives.png
   alt: Table summarising the policy alternatives for compute, data, models and supporting academics, rated on efficiency, cost, political acceptability and equity

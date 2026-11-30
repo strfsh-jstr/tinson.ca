@@ -197,8 +197,8 @@ const centre = addNode("centre", "centre", S.centreName);
   SITE.projects
     .map((project) => ({
       title: project.shortTitle || project.title, // the map uses the short name, if there is one
-      page: project.summary ? "project-" + project.id : null, // its write-up in the Projects section, if it has one
-      topics: project.topics.filter((t) => topicByName[t] || console.warn(`_projects/${project.id}.md is tagged with unknown topic "${t}"`))
+      page: project.summary ? project.url : null, // its own page, if it has a write-up
+      topics: (project.topics || []).filter((t) => topicByName[t] || console.warn(`_projects/${project.id}.md is tagged with unknown topic "${t}"`))
     }))
     .filter((p) => p.topics.length)
     .forEach((project, i) => {
@@ -916,15 +916,13 @@ nodeLayer.querySelectorAll("[data-pop]").forEach((el) => {
   el.addEventListener("blur", () => setPopout(key, false));
 });
 
-/* click (or Enter): a project with a write-up scrolls to it. Otherwise the first click pins a node (a theme or topic opens; a shared topic or project keeps all its
+/* click (or Enter): a project with a write-up opens its page. Otherwise the first click pins a node (a theme or topic opens; a shared topic or project keeps all its
    threads showing); clicking it again while it's selected unpins it, along with its shared children's threads.
    Clicking also selects; clicking the selected centre clears the selection */
 const activate = (o) => {
-  /* a project with a write-up leads to it: here if it's featured on this page, otherwise on the projects page */
+  /* a project with a write-up opens its page */
   if (o.kind === "project" && o.page) {
-    const here = document.getElementById(o.page);
-    if (here) here.scrollIntoView({ block: "center", behavior: reducedMotion ? "auto" : "smooth" });
-    else location.href = "projects.html#" + o.page;
+    location.href = o.page;
     return;
   }
   let moved = false;
@@ -1033,4 +1031,8 @@ const frame = (t) => {
   requestAnimationFrame(frame);
 };
 requestAnimationFrame(frame);
+
+/* for tools/check-map.py: the overlap check sets window.mapTestHook before the page loads, to get at the map's
+   internals. On the live site nothing sets it, so this does nothing */
+if (typeof window.mapTestHook === "function") window.mapTestHook({ nodes, threads, step, activate, render, opensOnto, labelBox });
 }

@@ -5,11 +5,11 @@
    TYPE   EB Garamond for names, titles and nav; IBM Plex Mono italic for captions; Inter Tight for reading, dates, labels and the map
    LAYOUT centred 640px column, margin column on the right for pop-outs; stacks below 1100px */
 :root{color-scheme:light dark;
---bg:light-dark(#FAF7F0,#0F1B3D);--ink:light-dark(#161513,#F4EFE3);--mute:light-dark(#5E5A52,#A8D5CB);
+--bg:light-dark(#FAF7F0,#0F1B3D);--ink:light-dark(#161513,#F4EFE3);--mute:light-dark(#5E5A52,#B9C0D4);
 --rule:light-dark(#D9CFBD,#2C3B68);--card:light-dark(#FFFEFB,#16244D);--kraft:light-dark(#D9CFBD,#24335F);
 --blue:light-dark(#213E8F,#A8D5CB);--red:light-dark(#C21D14,#F27C6B);--wash:light-dark(#F2D5CF,#3B2B4A);--onblue:light-dark(#F4EFE3,#0F1B3D)}
 :root{--serif:'EB Garamond',Garamond,Georgia,serif;--mono:'IBM Plex Mono',ui-monospace,'Cascadia Mono',Consolas,monospace;--sans:'Inter Tight',system-ui,sans-serif;
---t-display:500 56px/1 var(--serif);--t-name:500 21px/1.3 var(--serif);--t-caption:italic 400 13px/1.5 var(--mono);
+--t-display:500 40px/1.2 var(--serif);--t-name:500 21px/1.3 var(--serif);--t-caption:italic 400 13px/1.5 var(--mono);
 --t-body:400 17px/1.65 var(--sans);--t-small:400 15px/1.5 var(--sans);--t-label:500 13px/1.4 var(--sans)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -21,7 +21,10 @@ a:hover{text-decoration-color:var(--red);text-decoration-thickness:2px}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .title{font-family:var(--serif);font-weight:500;letter-spacing:-.01em;text-wrap:balance}
 .mute{color:var(--mute)}
-.lbl{font:var(--t-label);font-size:14px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);margin:0 0 8px}
+/* section labels (EDUCATION, ROLES, FEATURED, ALL PROJECTS, TAGGED [topic]): the same height and the same 8px gap to the
+   divider below everywhere, whether or not they hold a tag */
+.lbl{font:var(--t-label);font-size:14px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);margin:0 0 8px;display:flex;align-items:center;gap:10px;min-height:24px}
+.lbl .tags a{text-transform:none;letter-spacing:normal}
 
 /* header */
 .top{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid transparent;transition:border-color .25s,transform .3s ease}
@@ -125,9 +128,15 @@ a:hover{text-decoration-color:var(--red);text-decoration-thickness:2px}
 .links.ping a:nth-child(2){animation-delay:.06s}.links.ping a:nth-child(3){animation-delay:.12s}.links.ping a:nth-child(4){animation-delay:.18s}
 @keyframes wiggle{0%,100%{transform:none}20%{transform:rotate(-4deg)}40%{transform:rotate(3deg)}60%{transform:rotate(-2deg)}80%{transform:rotate(1deg)}}
 .cta:hover{color:var(--onblue);background:color-mix(in srgb,var(--blue) 85%,var(--ink))}
-h2{margin:0;font:var(--t-display)}
-.sechead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px;margin-bottom:18px}
-.sechead a{font:var(--t-small);font-weight:500}
+/* every heading (Experience, Projects, a project's title) is the display size, whether it's an h1 or an h2 */
+h1,h2{margin:0;font:var(--t-display)}
+/* a project page's return link: its own line above the title, on the right like the other pages' links */
+.backlink{display:flex;justify-content:flex-end;margin:0 0 12px;font:var(--t-small);font-weight:500}
+/* heading rows: the heading on the left, a link on the right (CV, All projects, ← Home, ← All projects) on the heading's
+   first line, however long the heading runs */
+.sechead{display:flex;align-items:baseline;justify-content:space-between;gap:24px;margin-bottom:18px}
+.sechead > :first-child{flex:1 1 auto}
+.sechead > a{flex:none;white-space:nowrap;font:var(--t-small);font-weight:500}
 .entry{display:grid;grid-template-columns:78px minmax(0,1fr);column-gap:20px;padding:14px 0;border-top:1px solid var(--rule)}
 .entry:last-child{border-bottom:1px solid var(--rule)}
 .when{font:var(--t-label);color:var(--red);padding-top:6px;white-space:nowrap}
@@ -137,6 +146,14 @@ h2{margin:0;font:var(--t-display)}
 .where{font:var(--t-label);color:var(--mute);margin-top:2px}
 .group{margin-top:28px}
 .proj{padding-top:20px;border-top:1px solid var(--rule)}
+/* project rows sit 30px apart; the first one shown in a list starts right under its label, like the first experience entry */
+.proj-row{padding-top:30px}
+#plist > .proj-row:nth-child(1 of :not([hidden])),.proj-row.project-page{padding-top:0}
+/* a project's image at the top of its own page: centred in the reading column, never wider than the column,
+   never taller than --figure-max-height (tall images shrink to fit, keeping their shape), never larger than itself */
+.project-figure{--figure-max-height:420px;margin:0 0 28px;text-align:center}
+.project-figure img{display:block;margin:0 auto;width:auto;height:auto;max-width:100%;max-height:var(--figure-max-height)}
+.project-figure img.framed{background:#fff;border:1px solid var(--rule)}
 /* "See all projects" after the homepage list */
 .more .main{margin-top:30px;padding-top:20px;border-top:1px solid var(--rule);font:var(--t-small);font-weight:500}
 .proj .st{font:var(--t-label);color:var(--mute)}
@@ -144,16 +161,15 @@ h2{margin:0;font:var(--t-display)}
 .proj h3{margin:6px 0 0;font:var(--t-name);text-wrap:balance}
 .pt{color:var(--ink);transition:background-color .18s}
 .proj p{margin:10px 0 0}
-.proj .lk{margin-top:10px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;font:var(--t-small);font-weight:500}
+.proj .lk{margin-top:10px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;font:var(--t-small);font-weight:500}
+/* the tags stay on the links' line: when space runs out they wrap within their group, beside the links, rather than the whole group dropping below */
+.proj .lk .tags{flex:0 1 auto;min-width:min-content}
 /* topic tags (from content.js), on the same line as the links */
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
 /* tags link to the projects with that topic; the one a list is filtered to is filled in */
 .tags a{display:block;font:var(--t-label);color:var(--red);text-decoration:none;border:1px solid color-mix(in srgb,var(--red) 40%,transparent);border-radius:999px;padding:1px 9px;transition:background-color .15s,border-color .15s}
 .tags a:hover,.tags a:focus-visible{background:color-mix(in srgb,var(--red) 10%,transparent);border-color:var(--red)}
 .tags a.on{background:var(--red);border-color:var(--red);color:var(--bg)}
-/* "Tagged ... · Show all", beside the heading of a filtered list */
-.filterline{font:var(--t-small);color:var(--mute)}
-.filterline b{color:var(--red);font-weight:500}
 .foot{padding:112px 32px 56px}
 .fin{max-width:1104px;margin:0 auto;border-top:1px solid var(--ink);padding-top:32px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:24px}
 .fcol{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 22px;font:var(--t-small);font-weight:500}
@@ -182,7 +198,7 @@ h2{margin:0;font:var(--t-display)}
 @media (max-width:760px){
 .fig{height:auto;overflow:visible;margin:0;padding:0}
 #g{position:static;width:100%;height:auto;max-width:640px;margin:0 auto;touch-action:pan-y}
-:root{--t-display:500 44px/1 var(--serif)}
+:root{--t-display:500 36px/1.2 var(--serif)}
 .top .in{padding:6px 20px}
 }
 /* phones: one slim row, name on the left and links on the right; the logo steps aside (the name already goes home) */

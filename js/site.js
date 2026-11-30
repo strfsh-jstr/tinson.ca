@@ -23,7 +23,7 @@ const imagePopoutHtml = (key, image, style = "") => {
   const width = image.width || 240;
   const frame = image.framed ? ";background:#fff;border:1px solid var(--rule)" : "";
   return `<figure class="pop" id="pop-${escapeHtml(key)}"${style ? ` style="${style}"` : ""}>` +
-    `<img src="${escapeHtml(image.src)}" alt="${escapeHtml(image.alt)}" style="display:block;width:${width}px;height:auto${frame}">` +
+    `<img src="${escapeHtml(/^(\/|[a-z]+:)/.test(image.src) ? image.src : "/" + image.src)}" alt="${escapeHtml(image.alt)}" style="display:block;width:${width}px;height:auto${frame}">` +
     `<figcaption class="cap">${escapeHtml(image.caption)}</figcaption></figure>`;
 };
 
@@ -150,9 +150,11 @@ document.addEventListener("pointerdown", (e) => {
    --------------------------------------------------------------------------- */
 
 const addLinkPreviews = (root = document) => {
-  const previewFor = Object.fromEntries(SITE.linkPreviews.map((p) => [p.href, p]));
+  /* compare full addresses, so "media/x.pdf" in the data matches "/media/x.pdf" on any page */
+  const full = (href, base) => new URL(href, base).href;
+  const previewFor = Object.fromEntries(SITE.linkPreviews.map((p) => [full(p.href, location.origin + "/"), p]));
   root.querySelectorAll("a[href]").forEach((link) => {
-    const preview = previewFor[link.getAttribute("href")];
+    const preview = previewFor[full(link.getAttribute("href"), location.href)];
     if (!preview || link.dataset.pop) return;
     const key = "lk-" + preview.file;
     link.dataset.pop = key;
@@ -161,7 +163,7 @@ const addLinkPreviews = (root = document) => {
     const figure = document.createElement("figure");
     figure.className = "pop";
     figure.id = "pop-" + key;
-    figure.innerHTML = `<img src="media/previews/${preview.file}.jpg" width="240" alt="Preview of ${escapeHtml(preview.caption)}" style="display:block;width:240px;height:auto;border:1px solid var(--rule)"><figcaption class="cap">${escapeHtml(preview.caption)}</figcaption>`;
+    figure.innerHTML = `<img src="/media/previews/${preview.file}.jpg" width="240" alt="Preview of ${escapeHtml(preview.caption)}" style="display:block;width:240px;height:auto;border:1px solid var(--rule)"><figcaption class="cap">${escapeHtml(preview.caption)}</figcaption>`;
     document.body.appendChild(figure);
   });
 };

@@ -18,7 +18,10 @@
   caption: Society of Arts & Science Students
 - href: media/papers/academic-capture.pdf
   file: academic-capture
-  caption: Academic Capture in AI Research
+  caption: Preventing Academic Capture in AI Research
+- href: media/papers/academic-capture-slides.pptx
+  file: academic-capture-slides
+  caption: "Slides: Protecting Public AI Research Capacity (50 slides, 9 MB)"
 - href: media/papers/aida-analysis.pdf
   file: aida-analysis
   caption: 'A Pound of Cure: The Dramatic Pitfalls of the AIDA'
@@ -34,3 +37,6 @@
 - href: https://www.parl.ca/legisinfo/en/bill/44-1/c-27
   file: c27
   caption: Parliament of Canada · Bill C-27
+- href: media/papers/mind-metaphors.pdf
+  file: mind-metaphors
+  caption: "Myths, Models and Metaphors: The History and Inversion of the 'Mind-as-Machine'"

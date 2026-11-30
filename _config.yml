@@ -3,10 +3,17 @@ title: Tinson Chen
 url: https://tinson.ca
 
 # projects live in _projects/, one Markdown file each. They are listed on the
-# homepage and projects.html; set output to true to give each its own page
+# homepage and projects.html, and each has its own page at /projects/<file name>/
 collections:
   projects:
-    output: false
+    output: true
+    permalink: /projects/:name/
+
+defaults:
+  - scope:
+      type: projects
+    values:
+      layout: project
 
 markdown: kramdown
 kramdown:
@@ -20,3 +27,4 @@ exclude:
   - vendor
   - .gitignore
   - media/originals
+  - tools

@@ -18,10 +18,10 @@
 
 - name: Technology
   topics:
-  - Cybernetics
   - Analog Computing
   - Interpretability
   - Evaluations
+  - Cybernetics
   - Safety
   - Natural Language Processing
   image:
@@ -31,6 +31,7 @@
 - name: Language
   topics:
   - Cultural Evolution
+  - Metaphor
   - Semiotics
   - name: Ordinary Language
     image:
@@ -38,7 +39,6 @@
       alt: 'Black-and-white film still: a man in braces and a belt stands with white bat-like wings spread behind him, holding a cable in each hand'
       caption: Still from Wittgenstein (1993), Derek Jarman
       width: 200
-  - Metaphor
   - Natural Language Processing
 - name: Governance
   topics:

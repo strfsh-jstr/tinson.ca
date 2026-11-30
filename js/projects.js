@@ -4,8 +4,10 @@
    projects.html?topic=<topic> shows only the projects tagged with it. Clicking a
    tag filters in place, without reloading; the address still changes, so a
    filtered list can be shared and the back button steps through filters.
-   Clicking the highlighted tag clears the filter. While filtered, the filter is
-   shown beside the heading (<span id="plist-status">), so the list never moves.
+   Clicking the highlighted tag clears the filter. The label above the list
+   (<div id="plist-status">) reads ALL PROJECTS, or TAGGED and the topic as a tag
+   while filtered; clicking that tag clears the filter too. The label is always
+   there, so the list doesn't move when filtering.
    Uses setPopout() from site.js.
    ========================================================================== */
 {
@@ -16,7 +18,7 @@
     const topicsOf = (row) => (row.dataset.topics ? row.dataset.topics.split("|") : []);
     const status = document.getElementById("plist-status"), statusNormally = status ? status.innerHTML : "";
     const titleNormally = document.title;
-    const topicHref = (topic) => "projects.html?topic=" + encodeURIComponent(topic);
+    const topicHref = (topic) => "/projects.html?topic=" + encodeURIComponent(topic);
 
     const applyFilter = () => {
       const topic = new URLSearchParams(location.search).get("topic");
@@ -30,13 +32,14 @@
       feed.querySelectorAll(".tags a").forEach((tag) => {
         const active = tag.textContent === topic;
         tag.classList.toggle("on", active);
-        tag.href = active ? "projects.html" : topicHref(tag.textContent);
+        tag.href = active ? "/projects.html" : topicHref(tag.textContent);
         if (active) { tag.setAttribute("aria-current", "true"); tag.setAttribute("aria-label", `${tag.textContent}: show all projects`); }
         else { tag.removeAttribute("aria-current"); tag.removeAttribute("aria-label"); }
       });
       if (status) {
         status.innerHTML = topic
-          ? `<span class="filterline">${shown ? "Tagged" : "Nothing tagged"} <b>${escapeHtml(topic)}</b> · <a href="projects.html">Show all</a></span>`
+          ? `${shown ? "Tagged" : "Nothing tagged"}` +
+            `<ul class="tags"><li><a href="/projects.html" aria-label="${escapeHtml(topic)}: show all projects">${escapeHtml(topic)}</a></li></ul>`
           : statusNormally;
       }
       document.title = topic ? `${topic} · ${titleNormally}` : titleNormally;

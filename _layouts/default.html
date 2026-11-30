@@ -6,39 +6,47 @@
 {%- endcomment -%}
 {%- assign home = false -%}{%- if page.url == "/" -%}{%- assign home = true -%}{%- endif -%}
 {%- assign here = page.url | replace: "index.html", "" -%}
+{%- comment -%} a project's page is titled after it, and described by the start of its write-up {%- endcomment -%}
+{%- if page.collection == "projects" -%}
+  {%- assign page_title = page.title | append: " · Tinson Chen" -%}
+  {%- assign page_description = page.excerpt | strip_html | normalize_whitespace | truncate: 160 -%}
+{%- else -%}
+  {%- assign page_title = page.title -%}
+  {%- assign page_description = page.description -%}
+{%- endif -%}
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{ page.title }}</title>
-<meta name="description" content="{{ page.description }}">
+<title>{{ page_title | escape }}</title>
+<meta name="description" content="{{ page_description | escape }}">
 <link rel="canonical" href="{{ site.url }}{{ here }}">
-<link rel="icon" href="media/site/logo.svg" type="image/svg+xml">
+<link rel="icon" href="{{ "/media/site/logo.svg" | relative_url }}" type="image/svg+xml">
 <!-- how the page appears when shared (LinkedIn, Slack, messages) -->
 <meta property="og:type" content="website">
 <meta property="og:url" content="{{ site.url }}{{ here }}">
-<meta property="og:title" content="{{ page.title }}">
-<meta property="og:description" content="{{ page.og_description | default: page.description }}">
+<meta property="og:title" content="{{ page_title | escape }}">
+<meta property="og:description" content="{{ page.og_description | default: page_description | escape }}">
 <meta property="og:image" content="{{ site.url }}/media/site/profile.jpg">
 <meta property="og:image:alt" content="Tinson Chen smiling outdoors in a dark jacket, with snow-capped hills behind">
 <meta name="twitter:card" content="summary">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400..800&family=IBM+Plex+Mono:ital,wght@1,400&family=Inter+Tight:ital,wght@0,400;0,500;0,600;1,400&display=swap">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="{{ "/styles.css" | relative_url }}">
 </head>
 <body>
 <header class="top" id="top">
   <div class="in">
-    <div class="nn"><a class="navname title" href="{% if home %}#top{% else %}index.html{% endif %}" data-pop="portrait">Tinson Chen</a>
+    <div class="nn"><a class="navname title" href="{% if home %}#top{% else %}{{ "/" | relative_url }}{% endif %}" data-pop="portrait">Tinson Chen</a>
     <figure class="pop" id="pop-portrait">
-      <img src="media/site/profile.jpg" width="200" height="250" alt="Tinson Chen smiling outdoors in a dark jacket, long dark hair and round glasses, with snow-capped hills behind" style="display:block;width:200px;height:auto">
+      <img src="{{ "/media/site/profile.jpg" | relative_url }}" width="200" height="250" alt="Tinson Chen smiling outdoors in a dark jacket, long dark hair and round glasses, with snow-capped hills behind" style="display:block;width:200px;height:auto">
       <figcaption class="cap">Tinson Chen: generalist, technologist, wonk.</figcaption>
     </figure></div>
     {% if home -%}
-    <a class="brand" href="#top" aria-label="Tinson Chen, back to top"><img src="media/site/logo.svg" class="tlogo" width="58" height="58" alt="" aria-hidden="true"></a>
+    <a class="brand" href="#top" aria-label="Tinson Chen, back to top"><img src="{{ "/media/site/logo.svg" | relative_url }}" class="tlogo" width="58" height="58" alt="" aria-hidden="true"></a>
     {%- else -%}
-    <a class="brand" href="index.html" aria-label="Tinson Chen, home"><img src="media/site/logo.svg" class="tlogo" width="58" height="58" alt="" aria-hidden="true"></a>
+    <a class="brand" href="{{ "/" | relative_url }}" aria-label="Tinson Chen, home"><img src="{{ "/media/site/logo.svg" | relative_url }}" class="tlogo" width="58" height="58" alt="" aria-hidden="true"></a>
     {%- endif %}
     <nav class="nav" aria-label="Primary">{% include nav.html home=home %}</nav>
   </div>
@@ -51,15 +59,15 @@
 <footer id="foot" class="foot">
   <div class="fin">
     <span class="fspace" aria-hidden="true"></span>
-    <a href="#top" class="fhome" aria-label="Back to top"><img src="media/site/logo.svg" class="tlogo" width="58" height="58" alt="" aria-hidden="true"></a>
+    <a href="#top" class="fhome" aria-label="Back to top"><img src="{{ "/media/site/logo.svg" | relative_url }}" class="tlogo" width="58" height="58" alt="" aria-hidden="true"></a>
     <nav class="fcol fnav" aria-label="Sections">{% include nav.html home=home %}</nav>
   </div>
 </footer>
 
-<script src="js/site-data.js" defer></script>
-<script src="js/site.js" defer></script>
+<script src="{{ "/js/site-data.js" | relative_url }}" defer></script>
+<script src="{{ "/js/site.js" | relative_url }}" defer></script>
 {%- for script in page.scripts %}
-<script src="{{ script }}" defer></script>
+<script src="{{ script | relative_url }}" defer></script>
 {%- endfor %}
 </body>
 </html>

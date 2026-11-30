@@ -26,6 +26,7 @@ Personal site, built by [Jekyll](https://jekyllrb.com/) on GitHub Pages: on ever
 | `media/previews/` | Link-preview screenshots. |
 | `media/originals/` | Full-size source images. Not published. |
 | `_config.yml`, `Gemfile` | Jekyll settings, and the versions GitHub Pages uses. |
+| `tools/` | The map overlap check and the new-project template. Not published. |
 
 ## Editing
 
@@ -36,6 +37,12 @@ Personal site, built by [Jekyll](https://jekyllrb.com/) on GitHub Pages: on ever
 - **A topic or theme:** edit `_data/themes.yml`. Topic order sets the map's layout (notes at the top of the file).
 - **An image:** keep the full-size file in `media/originals/`, put a web copy (about 720px wide, or 480px for portrait images) in `media/images/` or `media/figures/`, and point to it from the project or topic.
 - **A paper:** put the PDF in `media/papers/<project id>.pdf` and add it to the project's `links`. For a hover preview, add a first-page image to `media/previews/` and an entry to `_data/link_previews.yml`.
+
+## Tools
+
+- `tools/project-template.md`: every field a project can have, with notes. Copy it into `_projects/` to start a new project.
+- `tools/project-template-blank.md`: the same fields with no notes, for when you know what they mean.
+- `python tools/check-map.py`: checks the map for labels overlapping and threads crossing, in every state (closed, each theme open, everything open), and prints a report. Run it after adding a project or topic, or changing topic order or `MAP_SETTINGS`. Needs Chrome or Edge; `--keep` keeps the temporary build to look at.
 
 ## Previewing before you push
 
