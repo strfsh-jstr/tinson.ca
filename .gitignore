@@ -5,3 +5,6 @@ _site/
 .jekyll-metadata
 .sass-cache/
 vendor/
+
+# Obsidian editor settings
+.obsidian/
