@@ -6,7 +6,7 @@ ongoing: true
 when: 2026
 context: AI Safety Hub, Edinburgh
 topics:
-- Safety
+- Interpretability
 image:
   src: media/figures/em-replication-scatter.png
   alt: 'Three scatter plots of alignment against coherence for the base model, a control fine-tune and the misaligned fine-tune of Llama-3.2-1B-Instruct. Only the misaligned model has answers in the low-alignment, high-coherence zone: 37 of 800'

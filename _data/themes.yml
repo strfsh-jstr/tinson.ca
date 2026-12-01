@@ -15,13 +15,22 @@
 # An image has: src (the file), alt (a description for people who can't see
 # it), caption, and optionally width (pixels; default 240) and framed: true
 # (a white background and border, for charts and tables).
-
+- name: Governance
+  topics:
+  - Regulation
+  - Safety
+  - name: Power Concentration
+    image:
+      src: media/images/leviathan.jpg
+      alt: Engraving of a crowned giant whose body is made of hundreds of small people, holding a sword and a crozier above hills and a walled town
+      caption: Frontispiece of Leviathan (1651), Thomas Hobbes
+  - International Cooperation
 - name: Technology
   topics:
+  - Safety
   - Analog Computing
   - Interpretability
   - Evaluations
-  - Safety
   - Cybernetics
   - NLP
   image:
@@ -31,6 +40,7 @@
 - name: Language
   topics:
   - Cultural Evolution
+  - NLP
   - Metaphor
   - name: Ordinary Language
     image:
@@ -38,16 +48,6 @@
       alt: 'Black-and-white film still: a man in braces and a belt stands with white bat-like wings spread behind him, holding a cable in each hand'
       caption: Still from Wittgenstein (1993), Derek Jarman
       width: 200
-  - NLP
-- name: Governance
-  topics:
-  - Regulation
-  - name: Power Concentration
-    image:
-      src: media/images/leviathan.jpg
-      alt: Engraving of a crowned giant whose body is made of hundreds of small people, holding a sword and a crozier above hills and a walled town
-      caption: Frontispiece of Leviathan (1651), Thomas Hobbes
-  - International Cooperation
 - name: Foundations
   topics:
   - Analytic Philosophy
