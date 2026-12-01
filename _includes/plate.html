@@ -1,0 +1,16 @@
+{%- comment -%}
+  One picture in a photo project's gallery (_layouts/project.html): include.pic has src, w, h (pixels), alt, and
+  optionally cols, align, crop, focus, and for a cutout, cutout: true, width and shift. stacked: in a stack, which
+  sets its columns
+{%- endcomment -%}
+{%- assign pic = include.pic -%}
+{%- if pic.crop -%}
+  {%- assign c = pic.crop | split: "x" -%}{%- assign r = c[0] | times: 1.0 | divided_by: c[1] -%}
+{%- else -%}
+  {%- assign r = pic.w | times: 1.0 | divided_by: pic.h -%}
+{%- endif -%}
+{%- capture style -%}--r:{{ r | round: 4 }}
+  {%- unless include.stacked %};--cols:{{ pic.cols | default: 6 }};align-self:{{ pic.align | default: "start" }}{% endunless %}
+  {%- if pic.width %};--w:{{ pic.width }}{% endif %}{% if pic.shift %};--shift:{{ pic.shift }}{% endif %}
+{%- endcapture -%}
+<a class="plate{% if pic.cutout %} cutout{% endif %}" href="{{ pic.src | prepend: "/" | relative_url | escape }}" style="{{ style | escape }}"><img src="{{ pic.src | prepend: "/" | relative_url | escape }}" width="{{ pic.w }}" height="{{ pic.h }}" alt="{{ pic.alt | escape }}"{% if pic.focus %} style="object-position:{{ pic.focus | escape }}"{% endif %} loading="lazy" decoding="async"></a>

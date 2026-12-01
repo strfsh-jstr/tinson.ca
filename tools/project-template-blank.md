@@ -20,5 +20,14 @@ context:
 #       src:
 #       alt:
 #       caption:
+# scripts:
+# - /js/gallery.js
+# gallery:
+# - - src:
+#     w:
+#     h:
+#     cols:
+#     alt:
+# mood: noir
 ---
 New project

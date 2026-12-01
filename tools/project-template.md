@@ -53,6 +53,42 @@ popouts:
   passage:
     excerpt: A passage shown as typed text, like a log or a transcript.
     caption: Where it's from
+
+# for a photo project: its pictures on its page, below the write-up, in rows on a 6-column grid. Each row is a list
+# (starting "- - "). A picture has src, w and h (the web copy's pixel size) and alt, and optionally:
+#   cols    how many of the 6 columns it spans (usually 2, 3 or 4)
+#   align   start, center or end: where it sits in a row taller than it
+#   crop    the shape to show it at (4x5: 4 wide, 5 tall), and focus, the point kept in view (across, down)
+#   cutout  true for a picture on a transparent ground (.webp or .png): it casts a shadow, and with
+#           width (a share of its columns) and shift (sideways, a share of its own width) it can overlap its neighbour
+# An entry with cols and a stack: list puts pictures one above another in those columns.
+# Clicking opens the whole picture with js/gallery.js, so add it to scripts. With a gallery, the image above isn't
+# repeated at the top of the page
+scripts:
+- /js/gallery.js
+gallery:
+- - src: media/images/my-project/first.jpg
+    w: 1280
+    h: 1600
+    cols: 4
+    alt: A description for people who can't see it
+  - cols: 2
+    stack:
+    - src: media/images/my-project/second.jpg
+      w: 1066
+      h: 1600
+      crop: 4x5
+      focus: 50% 40%
+      alt: A description for people who can't see it
+    - src: media/images/my-project/cutout.webp
+      w: 900
+      h: 1200
+      cutout: true
+      width: 80%
+      alt: A description for people who can't see it
+
+# noir: this project's page is set dark, after hours, whatever the site's theme
+mood: noir
 ---
 The write-up: a paragraph or two, in Markdown. It appears in the project lists and on the project's own page,
 and its first paragraph is the page's description in search results.

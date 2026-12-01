@@ -14,7 +14,8 @@ layout: default
       <div class="sechead"><h1 id="project-title" class="title project-title">{{ page.title | escape }}</h1></div>
     </div>
   </div>
-  {%- if page.image %}
+  {%- comment -%} a project with a gallery opens straight into it: its image is one of the plates {%- endcomment -%}
+  {%- if page.image and page.gallery == nil %}
   {%- assign img = page.image %}
   <div class="row">
     <figure class="main project-figure">
@@ -41,3 +42,28 @@ layout: default
   {%- endif %}
   {% include project.html project=page standalone=true body=paper_html byline=byline %}
 </section>
+{%- comment -%}
+  A photo project's pictures (gallery: in its front matter), under the write-up, wider than the reading column: rows
+  on a 6-column grid with even gutters. A picture spans its cols, sits at the start, centre or end of its row (align),
+  and shows at its crop (4x5: 4 wide, 5 tall), filled around its focus, or at its own shape. An entry with a stack
+  puts pictures one above another in the same columns. A cutout (a picture on a transparent ground) is drawn at its
+  width of its columns, can shift sideways over its neighbour, and casts a shadow. Each picture links to its file,
+  which js/gallery.js opens full screen
+{%- endcomment -%}
+{%- if page.gallery %}
+<div class="plates">
+  {%- for row in page.gallery %}
+  <div class="plate-row">
+    {%- for item in row %}
+    {%- if item.stack %}
+    <div class="plate-stack" style="--cols:{{ item.cols | default: 2 }};align-self:{{ item.align | default: "start" | escape }}">
+      {%- for pic in item.stack %}{% include plate.html pic=pic stacked=true %}{% endfor %}
+    </div>
+    {%- else %}
+    {% include plate.html pic=item %}
+    {%- endif %}
+    {%- endfor %}
+  </div>
+  {%- endfor %}
+</div>
+{%- endif %}

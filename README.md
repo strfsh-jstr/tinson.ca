@@ -20,6 +20,7 @@ Personal site, built by [Jekyll](https://jekyllrb.com/) on GitHub Pages: on ever
 | `js/site.js` | Pop-outs, link previews, the Edinburgh clock, header and contact link. |
 | `js/projects.js` | The topic filter on `projects.html`. |
 | `js/map.js` | The interest map. Its tuning settings are in `MAP_SETTINGS` at the top. |
+| `js/gallery.js` | Opens a photo project's pictures full screen. |
 | `media/site/` | Logo, portrait and CV (`tinson-chen-cv.pdf`, the Experience section's download link). |
 | `media/papers/` | PDFs of papers, named after their project's file. |
 | `media/figures/` | Charts and tables from projects. |
@@ -32,7 +33,8 @@ Personal site, built by [Jekyll](https://jekyllrb.com/) on GitHub Pages: on ever
 ## Editing
 
 - **A project:** add or edit a file in `_projects/`. The file name is its id (`projects.html#project-<id>`).
-  - Front matter fields: `title`, `shortTitle` (for the map), `when` (a year, or `2024-04`), `ongoing: true`, `context`, `featured: true` (on the homepage), `topics` (tags, from `_data/themes.yml`), `links`, `image`, `popouts`.
+  - Front matter fields: `title`, `shortTitle` (for the map), `when` (a year, or `2024-04`), `ongoing: true`, `context`, `featured: true` (on the homepage), `topics` (tags, from `_data/themes.yml`), `links`, `image`, `popouts`, `gallery`, `mood`.
+  - **A photo project:** `gallery` lays out its pictures on its page, below the write-up, in rows on a 6-column grid wider than the reading column (see `_projects/rapscallion.md`, and the template for the fields). Pictures span 2, 3 or 4 columns, can be cropped (`crop: 4x5`, `focus`), stacked, or be cutouts that overlap their neighbour, and open whole, full screen, when clicked (`js/gallery.js`, listed under `scripts`). Web copies about 1400px on the long side (cutouts as transparent `.webp`); full-size files go in `media/originals/`. `mood: noir` sets that one page dark, whatever the site's theme.
   - In the write-up, `[words](https://…)` is a link, and `{% include pop.html key="name" text="words" %}` opens the pop-out under `popouts: name:`.
   - A project with no write-up appears only on the map.
 - **A topic or theme:** edit `_data/themes.yml`. Topic order sets the map's layout (notes at the top of the file).

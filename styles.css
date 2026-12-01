@@ -37,6 +37,9 @@ a:hover{text-decoration-color:var(--red);text-decoration-thickness:2px}
 .navname{font:var(--t-name);color:var(--ink);text-decoration:none}
 .brand{display:block;line-height:0;color:var(--blue)}
 .tlogo{color:var(--blue);display:block}
+/* the logo is drawn for paper: on dark pages and in dark mode it steps aside, keeping its place in the header */
+.mood-noir .brand,:root[data-theme=dark] .brand{visibility:hidden}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .brand{visibility:hidden}}
 .cls-1{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:var(--lw,12px)}
 .nav{justify-self:end;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0 24px;font:var(--t-name)}
 .nav a{color:var(--ink);text-decoration:none;padding:12px 2px;display:inline-block}
@@ -297,3 +300,47 @@ html{scroll-padding-top:64px}
 .nav{gap:0 10px;font-size:15px}
 }
 @media (prefers-reduced-motion:reduce){.mapreset,.pop,.anchor,.fn,.e,.n,.n .sz,.links.ping .cta,.links.ping a{transition:none;animation:none}}
+/* MOODY PAGES  a project with mood: noir in its front matter (the body gets .mood-noir): the same page as any
+   project's, set after hours whatever the site's theme. Warm near-black from header to footer, candle cream for text,
+   brass for links, burnt ochre for the header's name and links, ember for dates and tags, and faint film grain over everything. For photo projects whose
+   pictures want a dark room */
+:root:has(body.mood-noir){color-scheme:dark}
+body.mood-noir{--bg:#0D0B09;--ink:#EDE5D6;--mute:#A0937F;--graphite:#5A5145;--map-line:#D2A968;
+--rule:var(--card);--card:#17140F;--kraft:#2B261F;--blue:#D2A968;--red:#E35D4F;--wash:#2A1A14;--onblue:#0D0B09}
+.mood-noir .fin{border-top-color:var(--rule)}
+.mood-noir ::selection{color:#0D0B09;background:#D2A968}
+.mood-noir::after{content:"";position:fixed;inset:0;z-index:40;pointer-events:none;opacity:.08;mix-blend-mode:overlay;
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E")}
+/* the header and footer links match the project's brass-coloured external link */
+.mood-noir .top .navname,.mood-noir .top .nav a,.mood-noir .top .nav a:hover,.mood-noir .top .nav a:focus-visible,
+.mood-noir .fnav a,.mood-noir .fnav a:hover,.mood-noir .fnav a:focus-visible{color:var(--blue)}
+
+/* a photo project's pictures (gallery: in the front matter, _layouts/project.html, _includes/plate.html): rows on a
+   6-column grid wider than the reading column, with the same gutter between pictures and between rows. Each picture
+   spans --cols and shows at its crop (--r, width over height), filled. A cutout is drawn at --w of its columns, can
+   shift sideways over its neighbour (--shift, a share of its own width) and casts a shadow */
+.plates{--gap:16px;max-width:1104px;margin:56px auto 0;padding:0 32px;display:grid;gap:var(--gap)}
+.plate-row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--gap)}
+.plate,.plate-stack{grid-column:span var(--cols)}
+.plate-stack{display:grid;gap:var(--gap)}
+.plate{display:block;cursor:zoom-in}
+.plate img{display:block;width:100%;height:auto;aspect-ratio:var(--r);object-fit:cover;background:var(--card)}
+.plate.cutout{position:relative;z-index:2}
+.plate.cutout img{width:var(--w,100%);margin:0 auto;object-fit:contain;background:none;translate:var(--shift,0) 0;filter:drop-shadow(0 22px 28px rgba(0,0,0,.7))}
+/* pictures come up out of the dark as they scroll into view, where the browser can tie animation to scrolling */
+@media (prefers-reduced-motion:no-preference){@supports (animation-timeline:view()){
+.plate img{animation:plate-in linear both;animation-timeline:view();animation-range:entry 0% entry 60%}
+@keyframes plate-in{from{opacity:0;transform:translateY(24px)}}
+}}
+/* full screen (js/gallery.js): the whole picture, uncropped, on black */
+.lightbox{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:rgba(5,4,3,.96);color:#EDE5D6;cursor:zoom-out}
+.lightbox::backdrop{background:transparent}
+.lightbox[open]{display:grid;place-items:center}
+.lightbox img{max-width:calc(100vw - 48px);max-height:calc(100dvh - 48px);width:auto;height:auto;display:block}
+.lightbox button{position:fixed;top:50%;translate:0 -50%;width:56px;height:56px;padding:0;border:0;background:none;color:inherit;font:300 36px/1 var(--sans);cursor:pointer;opacity:.6}
+.lightbox button:hover,.lightbox button:focus-visible{opacity:1}
+.lightbox .prev{left:8px}.lightbox .next{right:8px}
+.lightbox .close{top:28px;right:8px;translate:none;font-size:28px}
+@media (max-width:1100px){.plates{padding:0 20px}}
+/* phones: the same grid, with narrower gutters */
+@media (max-width:600px){.plates{--gap:8px;margin-top:40px}}
