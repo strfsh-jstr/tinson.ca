@@ -32,7 +32,6 @@
   topics:
   - Cultural Evolution
   - Metaphor
-  - Semiotics
   - name: Ordinary Language
     image:
       src: media/images/wittgenstein.jpg
@@ -53,7 +52,6 @@
   topics:
   - Analytic Philosophy
   - Constructivism
-  - Finitism
   - Formal Logic
 - name: Culture
   topics:

@@ -77,7 +77,9 @@ const MAP_SETTINGS = {
   forces: {
     repulsionRange: 400,    // nodes further apart than this don't push each other
     labelSeparation: 0.12,  // how hard overlapping label boxes are pushed apart
-    threadPush: 1.2,        // how hard a thread pushes nodes and labels off itself (and is pushed back)
+    threadPush: 1.2,        // how hard a thread pushes nodes and labels off itself (and is pushed back) ...
+    passSpeed: 3,           // ... unless the node is heading across it at least this fast (or is being dragged): then it
+                            //     passes over, and the thread isn't dragged along. Once across, it's pushed clear on that side
     nodeClearance: 48,      // how close a node may come to a thread
     labelClearance: 16,     // how close a label may come to a thread
     fanStrength: 1.2,       // threads leaving one node are swung apart ...
@@ -89,8 +91,8 @@ const MAP_SETTINGS = {
     sliceMargin: 0.06,      // gap between neighbouring slices
     sliceMin: 0.05,         // each half of a slice is at least ...
     sliceMax: 1.5,          // ... and at most this wide
-    frameHalfWidth: 480,    // nodes beyond this frame round the centre are pushed back in, so the map keeps
-    frameHalfHeight: 280,   // ... the wide shape of its box instead of growing tall ...
+    frameHalfWidth: 480,    // nodes beyond this frame round the centre are pushed back in, so the map stays in its box
+    frameHalfHeight: 280,   // ... (both are set from the box's size: see fitToBox) ...
     frameStrength: 0.05,    // ... this hard (per unit beyond it)
     resetButtonPush: 2,     // how hard the reset button pushes nodes away, as a multiple of threadPush
     resetButtonReach: 26    // how far beyond the button's edge it pushes
@@ -158,7 +160,11 @@ const MAP_SETTINGS = {
   },
 
   /* node shapes, all about the same size: the centre a seven-pointed star, themes circles, topics squares, projects triangles */
-  shapes: { starPoints: 7, starRadius: 18, starInner: 0.72, themeRadius: 13, topicHalfSide: 11, projectHalfBase: 13.5 }
+  shapes: { starPoints: 7, starRadius: 18, starInner: 0.72, themeRadius: 13, topicHalfSide: 11, projectHalfBase: 13.5 },
+
+  /* the map's box: the map is drawn at one size at every window width (one map unit to a pixel), so nodes and labels
+     never shrink; only the box changes with the window, and everything is kept inside it (cramped on a phone) */
+  box: { edgeX: 60, edgeY: 50 }  // the frame that holds nodes in sits this far inside the box's sides and top/bottom
 };
 const S = MAP_SETTINGS, F = S.forces, LABEL = S.label;
 let phase = S.placing; // the current phase's forces
@@ -214,6 +220,10 @@ const centre = addNode("centre", "centre", S.centreName);
       projectNode.page = project.page;
       project.topics.forEach((t) => link(topicByName[t], projectNode));
     });
+  /* a topic with projects links to the projects page filtered to it */
+  Object.values(topicByName).forEach((topic) => {
+    if (topic.children.length) topic.page = "/projects.html?topic=" + encodeURIComponent(topic.name);
+  });
 }
 const themes = nodes.filter((o) => o.kind === "theme");
 
@@ -401,12 +411,19 @@ const separateLabels = (shown) => {
 };
 
 /* threads push nodes and labels off themselves (and give way a little), so lines don't run through names.
+   A node moving across a thread (or dragged over it) isn't held back: it passes over, and is pushed clear on the far side.
    A node's own threads to its children are pushed off its label too; only the child moves */
 const pushOffThreads = (shown, shownThreads) => {
   for (const t of shownThreads) {
     for (const o of shown) {
       if (o === t.to) continue;
-      const own = o === t.from, points = labelPoints(o);
+      const own = o === t.from;
+      if (!own) {
+        const q = awayFromThread(o.x, o.y, t);
+        /* heading across: let it pass. Only once the map is settled: during the first layout everything moves fast */
+        if (o === dragged || (phase === S.settled && o.vx * q.dx + o.vy * q.dy < -F.passSpeed)) continue;
+      }
+      const points = labelPoints(o);
       for (const [px, py, reach, share = 1] of own ? points : [[o.x, o.y, F.nodeClearance], ...points]) {
         const q = awayFromThread(px, py, t);
         if (q.d >= reach) continue;
@@ -466,9 +483,11 @@ const clearOwnThread = (shown) => {
 };
 
 /* where two threads cross, each thread's child end is pushed back to the side its parent end is on,
-   harder the lighter it is: a project dragged across a theme's thread goes back, rather than shoving the theme */
+   harder the lighter it is: a project dragged across a theme's thread goes back, rather than shoving the theme.
+   While a node is being dragged, its threads are left out, so nothing gets towed along; they uncross once it's let go */
 const uncrossThreads = (shownThreads) => {
   if (!F.uncross) return;
+  if (dragged) shownThreads = shownThreads.filter((t) => t.from !== dragged && t.to !== dragged);
   const side = (t, x, y) => (t.to.x - t.from.x) * (y - t.from.y) - (t.to.y - t.from.y) * (x - t.from.x);
   for (let i = 0; i < shownThreads.length; i++) for (let j = i + 1; j < shownThreads.length; j++) {
     const a = shownThreads[i], b = shownThreads[j];
@@ -559,7 +578,7 @@ const moveNodes = (shown) => {
     if (speed > phase.maxSpeed) { o.vx *= phase.maxSpeed / speed; o.vy *= phase.maxSpeed / speed; }
     o.x += o.vx; o.y += o.vy;
     if (bounds) {
-      const halfWidth = o.name.length * S.bounds.charWidth + S.bounds.keepInX;
+      const halfWidth = Math.min(o.name.length * S.bounds.charWidth + S.bounds.keepInX, (bounds.x1 - bounds.x0) / 2); // a label wider than the box stays centred
       o.x = Math.max(bounds.x0 + halfWidth, Math.min(bounds.x1 - halfWidth, o.x));
       o.y = Math.max(bounds.y0 + S.bounds.keepInTop, Math.min(bounds.y1 - S.bounds.keepInBottom, o.y));
     }
@@ -686,7 +705,28 @@ nodes.forEach((o, i) => (o.phase = i * S.motion.phaseStep));
    6. Drawing
    --------------------------------------------------------------------------- */
 const svg = document.getElementById("g"), threadLayer = document.getElementById("edges"), nodeLayer = document.getElementById("nodes");
-svg.setAttribute("viewBox", `${bounds.x0.toFixed(0)} ${bounds.y0.toFixed(0)} ${(bounds.x1 - bounds.x0).toFixed(0)} ${(bounds.y1 - bounds.y0).toFixed(0)}`);
+/* the box: the map is drawn at one size (a map unit to a pixel) whatever the window, centred where the first layout
+   centred it. The view, the edges nodes are kept inside, and the frame all follow the box's size, so a narrower window
+   gives a smaller box with the same-sized nodes, more tightly packed. It's refitted whenever the box changes size */
+const mapMiddle = { x: (bounds.x0 + bounds.x1) / 2, y: (bounds.y0 + bounds.y1) / 2 };
+const fitToBox = () => {
+  const w = svg.clientWidth, h = svg.clientHeight;
+  if (!w || !h) return;
+  bounds = { x0: mapMiddle.x - w / 2, x1: mapMiddle.x + w / 2, y0: mapMiddle.y - h / 2, y1: mapMiddle.y + h / 2 };
+  F.frameHalfWidth = Math.max(40, w / 2 - S.box.edgeX);
+  F.frameHalfHeight = Math.max(40, h / 2 - S.box.edgeY);
+  svg.setAttribute("viewBox", `${bounds.x0.toFixed(0)} ${bounds.y0.toFixed(0)} ${w} ${h}`);
+};
+fitToBox();
+/* to start with, themes that would sit outside the frame are brought in towards the centre (their topics and projects
+   follow, as they're placed relative to them); the physics settles the rest */
+for (const theme of themes) {
+  const rx = theme.x - centre.x, ry = theme.y - centre.y;
+  const k = Math.min(1, F.frameHalfWidth / (Math.abs(rx) || 1), F.frameHalfHeight / (Math.abs(ry) || 1));
+  if (k < 1) { theme.x = centre.x + rx * k; theme.y = centre.y + ry * k; }
+}
+threads.forEach((t) => { if (t.kind === "theme") t.length = Math.min(t.length, Math.hypot(t.to.x - t.from.x, t.to.y - t.from.y)); straightenThread(t); });
+if ("ResizeObserver" in window) new ResizeObserver(() => { fitToBox(); wake(); }).observe(svg);
 svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
 {
   const names = themes.map((t) => t.name.toLowerCase());
@@ -728,7 +768,7 @@ const ariaLabel = (o) => {
   const children = o.kind === "theme" ? "topics" : "projects";
   if (o.id !== spotlitId) return opensOnto(o).length && !opened.has(o.id) ? `${o.name}: spotlight and show ${children}` : `${o.name}: spotlight`;
   if (opensOnto(o).length) return `${o.name}: hide ${children}`;
-  if (o.kind === "project" && o.page) return `${o.name}: go to project`;
+  if (o.kind === "project" && o.page) return `${o.name}: go to project`; // Enter again goes to its page
   return `${o.name}: leave spotlight`;
 };
 threadLayer.innerHTML = threads.map((t, i) => `<path class="e t-${t.kind}" id="thread-${i}"/>`).join("");
@@ -736,17 +776,15 @@ nodeLayer.innerHTML = nodes.map((o) => {
   const opens = opensOnto(o).length > 0, key = popoutKey(o);
   return `<g class="n k-${o.kind}${opens ? " has" : ""}${o.page ? " link" : ""}${o.parents.length > 1 ? " shared" : ""}" data-id="${o.id}"` +
     `${key ? ` data-pop="${key}"` : ""} tabindex="0" role="button" aria-label="${escapeHtml(ariaLabel(o))}"${opens ? ' aria-expanded="false"' : ""}>` +
-    `<rect class="hit"/><g class="rot">${shapeOf(o)}</g>` +
+    `<rect class="hit"/><g class="rot"><g class="sz">${shapeOf(o)}</g></g>` +
     `<rect class="lbg" y="${LABEL.offsetY + LABEL.top}" height="${LABEL.bottom - LABEL.top}" width="0"/>` +
     `<text class="lb" y="${LABEL.offsetY}">${escapeHtml(o.name)}</text>` +
-    `<line class="ul" y1="${LABEL.offsetY + 4}" y2="${LABEL.offsetY + 4}"/>` +
-    /* a project with a write-up shows an arrow after its label while spotlit: clicking again goes to its page */
-    `${o.page ? `<text class="go" y="${LABEL.offsetY}" aria-hidden="true">→</text>` : ""}</g>`;
+    `<line class="ul" y1="${LABEL.offsetY + 4}" y2="${LABEL.offsetY + 4}"/></g>`;
 }).join("");
 const threadEls = threads.map((_, i) => document.getElementById("thread-" + i));
 const nodeEls = nodes.map((o) => {
   const g = nodeLayer.querySelector(`[data-id="${o.id}"]`);
-  return { g, tilt: g.querySelector(".rot"), label: g.querySelector(".lb"), backing: g.querySelector(".lbg"), underline: g.querySelector(".ul"), hit: g.querySelector(".hit"), go: g.querySelector(".go") };
+  return { g, tilt: g.querySelector(".rot"), label: g.querySelector(".lb"), backing: g.querySelector(".lbg"), underline: g.querySelector(".ul"), hit: g.querySelector(".hit") };
 });
 /* the invisible hover area round a node's shape and label. While hovered it is a little larger, and stretches back
    to cover where the node was when the hover began (hoverAnchor), however far the node has moved since */
@@ -808,7 +846,6 @@ const render = () => {
         el.backing.setAttribute("width", (w + 2 * LABEL.backingPadX).toFixed(1));
         el.underline.setAttribute("x1", (-w / 2).toFixed(1));
         el.underline.setAttribute("x2", (w / 2).toFixed(1));
-        if (el.go) el.go.setAttribute("x", (w / 2 + LABEL.backingPadX + 2).toFixed(1));
         sizeHitArea(o);
       }
     }
@@ -839,9 +876,11 @@ const wake = () => {
      hover        previews a branch's children, reveals the node's hidden neighbours as ghosts, shows a shared node's
                   threads to all its parents, and opens its image pop-out
      click        spotlights the node, opens it if it's a branch, and opens the way to any parent that wasn't showing
-     click again  (on the spotlit node) does the next thing: a branch closes, a project with a write-up goes to its
-                  page, anything else leaves the spotlight. Closing or leaving this way also unpins it; a project with
-                  a write-up stays pinned until the map is reset
+     click again  (on the spotlit node) does the next thing: a branch closes, anything else leaves the spotlight.
+                  Closing or leaving this way also unpins it
+     click label  on a node that links somewhere (a project with a write-up, a topic with projects), the label is the
+                  link: to the project's page, or the projects page filtered to the topic. From the keyboard, Enter
+                  on a spotlit project goes to its page
      Clicking empty space, or Escape, leaves the spotlight. The reset button closes everything
    --------------------------------------------------------------------------- */
 
@@ -1032,7 +1071,7 @@ const openWayTo = (n) => {
   return true;
 };
 
-const activate = (o) => {
+const activate = (o, fromKeyboard = false) => {
   const branch = opensOnto(o).length > 0;
   if (spotlitId !== o.id) {
     let opening = branch && !opened.has(o.id);
@@ -1045,7 +1084,7 @@ const activate = (o) => {
     if (opening) wake();
     return;
   }
-  if (o.kind === "project" && o.page) { location.href = o.page; return; }
+  if (fromKeyboard && o.kind === "project" && o.page) { location.href = o.page; return; }
   pinned.delete(o.id);
   if (branch) {
     opened.delete(o.id);
@@ -1057,13 +1096,14 @@ const activate = (o) => {
   spotlight(null);
 };
 
-/* press, drag and release. A press that doesn't move is a click (and on touch, toggles the node's pop-out) */
+/* press, drag and release. A press that doesn't move is a click (and on touch, toggles the node's pop-out). On a node that
+   links somewhere (a project with a page, a topic with projects), a click on its label follows the link instead */
 let press = null;
 svg.addEventListener("pointerdown", (ev) => {
   const g = ev.target.closest(".n");
   if (!g) { spotlight(null); return; }
   const o = nodeById[g.dataset.id], [mx, my] = toMapPoint(ev.clientX, ev.clientY);
-  press = { x: ev.clientX, y: ev.clientY, moved: false, node: o, dx: o.x - mx, dy: o.y - my };
+  press = { x: ev.clientX, y: ev.clientY, moved: false, node: o, dx: o.x - mx, dy: o.y - my, onLabel: !!(o.page && ev.target.closest(".lb,.lbg")) };
   try { svg.setPointerCapture(ev.pointerId); } catch (_) {}
 });
 svg.addEventListener("pointermove", (ev) => {
@@ -1079,6 +1119,7 @@ svg.addEventListener("pointermove", (ev) => {
 });
 const release = (ev) => {
   if (!press) return;
+  if (!press.moved && press.onLabel) { location.href = press.node.page; press = null; return; } // the label of a link node is the link
   if (!press.moved) {
     const el = nodeEls[nodes.indexOf(press.node)].g, key = el.dataset.pop;
     if (key && ev.pointerType !== "mouse") setPopout(key, !document.getElementById("pop-" + key).classList.contains("on"), el);
@@ -1106,7 +1147,7 @@ svg.addEventListener("pointercancel", release);
 addEventListener("keydown", (ev) => { if (ev.key === "Escape") spotlight(null); });
 nodeLayer.addEventListener("keydown", (ev) => {
   const g = ev.target.closest(".n");
-  if (g && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); activate(nodeById[g.dataset.id]); }
+  if (g && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); activate(nodeById[g.dataset.id], true); }
 });
 
 /* scrolling nudges the map: each scroll pushes the shown nodes along, lighter ones further, balanced by mass
@@ -1128,11 +1169,6 @@ const nudgeOnScroll = () => {
 render();
 /* labels are re-measured once the web fonts arrive */
 document.fonts?.ready.then(() => { nodes.forEach((o) => (o.labelWidth = 0)); render(); });
-/* on narrow screens the map scrolls sideways: start in the middle */
-{
-  const box = document.querySelector(".fig");
-  if (box.scrollWidth > box.clientWidth) box.scrollLeft = (box.scrollWidth - box.clientWidth) / 2;
-}
 if ("IntersectionObserver" in window) new IntersectionObserver((entries) => { onScreen = entries[0].isIntersecting; }).observe(svg);
 /* every frame: follow the scroll, and redraw the drift while the simulation sleeps */
 const frame = (t) => {

@@ -5,7 +5,7 @@
    TYPE   EB Garamond for names, titles and nav; IBM Plex Mono italic for captions; Inter Tight for reading, dates, labels and the map
    LAYOUT centred 640px column, margin column on the right for pop-outs; stacks below 1100px */
 :root{color-scheme:light dark;
---bg:light-dark(#FAF7F0,#0F1B3D);--ink:light-dark(#161513,#F4EFE3);--mute:light-dark(#5E5A52,#B9C0D4);
+--bg:light-dark(#FCFBF8,#0F1B3D);--ink:light-dark(#161513,#F4EFE3);--mute:light-dark(#5E5A52,#B9C0D4);--graphite:color-mix(in srgb,var(--mute) 45%,transparent);--map-line:light-dark(var(--blue),#A8D5CB);
 --rule:light-dark(#D9CFBD,#2C3B68);--card:light-dark(#FFFEFB,#16244D);--kraft:light-dark(#D9CFBD,#24335F);
 --blue:light-dark(#213E8F,#A8D5CB);--red:light-dark(#C21D14,#F27C6B);--wash:light-dark(#F2D5CF,#3B2B4A);--onblue:light-dark(#F4EFE3,#0F1B3D)}
 :root{--serif:'EB Garamond',Garamond,Georgia,serif;--mono:'IBM Plex Mono',ui-monospace,'Cascadia Mono',Consolas,monospace;--sans:'Inter Tight',system-ui,sans-serif;
@@ -16,6 +16,7 @@
 /* scrollbar-gutter: keep the scrollbar's space even on pages too short to scroll, so the layout doesn't shift sideways */
 html{scroll-padding-top:88px;scrollbar-gutter:stable}
 body{margin:0;background:var(--bg);color:var(--ink);font:var(--t-body);overflow-x:clip}
+::selection{color:var(--ink);background:light-dark(#F2D675,#2C3B68)}
 a{color:var(--blue);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
 a:hover{text-decoration-color:var(--red);text-decoration-thickness:2px}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
@@ -53,6 +54,14 @@ a:hover{text-decoration-color:var(--red);text-decoration-thickness:2px}
 .pop.lside{transform:translateX(10px)}
 .pop.below{z-index:25;transform:translateY(-6px);background:var(--card);padding:10px;border:1px solid var(--rule);box-shadow:0 10px 28px -14px rgba(0,0,0,.45)}
 .pop.lside.on,.pop.below.on{transform:none}
+/* exterior-link previews: monochrome film still, with faint texture over the image only */
+.film-frame{position:relative;display:block;line-height:0;overflow:hidden}
+.film-preview .film-frame img{filter:grayscale(1) contrast(1.12) brightness(.92) sepia(.08)}
+.film-preview .film-frame::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;opacity:.18;
+background:
+repeating-radial-gradient(circle at 20% 30%,rgba(255,255,255,.22) 0 .35px,rgba(0,0,0,.12) .7px 1.2px,transparent 1.6px 3px),
+linear-gradient(115deg,rgba(255,255,255,.06),rgba(0,0,0,.12));
+mix-blend-mode:soft-light}
 /* the Edinburgh clock pop-out: a large time in the name serif, with zone, day and the gap to the visitor's time underneath */
 .pop.clock{width:auto;white-space:nowrap}
 .clk{font:var(--t-name);line-height:1;color:var(--ink)}
@@ -73,54 +82,82 @@ a:hover{text-decoration-color:var(--red);text-decoration-thickness:2px}
 .anchor{background:none;border:0;padding:0 3px;margin:0 -3px;font:inherit;color:inherit;letter-spacing:inherit;cursor:help;text-align:inherit;transition:background-color .18s}
 .fn{background:none;border:0;margin-left:1px;padding:2px 4px;cursor:help;vertical-align:super;transition:background-color .18s}
 /* anything with a pop-out: grey underline at rest, red on hover, focus or while its pop-out is open */
-[data-pop]:not(.n){text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--mute) 45%,transparent);text-decoration-thickness:1px;text-underline-offset:3px}
+[data-pop]:not(.n){text-decoration:underline;text-decoration-color:var(--graphite);text-decoration-thickness:1px;text-underline-offset:3px}
 [data-pop]:not(.n):hover,[data-pop]:not(.n):focus-visible,[data-pop]:not(.n).on{text-decoration-color:var(--red);text-decoration-thickness:2px}
+a[href^="http"]:not(.n){text-decoration-color:var(--blue)}
+a[href^="http"]:not(.n):hover,a[href^="http"]:not(.n):focus-visible,a[href^="http"]:not(.n).on{text-decoration-color:var(--red)}
 .top .navname[data-pop]{text-decoration:none}
 
 /* hero */
 
 /* map: straight on the paper */
 .mapbox{max-width:1240px;margin:32px auto 0;padding:0 32px}
-.fig{position:relative;height:clamp(440px,50vw,640px)}
+/* the map's box: the full column width, and a height that eases from 520px on a phone to 640px on a wide screen. The
+   map is drawn at one size inside it (js/map.js fitToBox), so only the box changes with the window */
+.fig{position:relative;height:clamp(520px,50vw,640px)}
 #g{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible;touch-action:none;user-select:none}
-.e{fill:none;stroke:var(--ink);stroke-width:1.6;vector-effect:non-scaling-stroke}
+.e{fill:none;stroke:var(--map-line);stroke-width:1.6;vector-effect:non-scaling-stroke}
 /* faded nodes (previews, and the rest of the map while something is selected) fade only their outline and label;
    the inside stays solid page colour, so threads never show through a faded node. --fade sets how faint */
 .n{--fade:1;cursor:pointer;outline:none;touch-action:none}
 /* every node is an outline in its kind's colour, except the centre, which is filled */
-.n .sh{fill:var(--bg);stroke:var(--ink);stroke-width:2;vector-effect:non-scaling-stroke;stroke-opacity:var(--fade)}
-.n.k-theme .sh{stroke:var(--blue)}
-.n.k-centre .sh{fill:color-mix(in srgb,var(--red) calc(var(--fade) * 100%),var(--bg));stroke:var(--red)}
-.n .lb{font:400 14px/1 var(--sans);fill:var(--ink);text-anchor:middle;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round;opacity:var(--fade)}
+.n .sh{fill:var(--bg);stroke:var(--map-line);stroke-width:2;vector-effect:non-scaling-stroke;stroke-opacity:var(--fade)}
+.n.k-theme .sh{stroke:var(--map-line)}
+.n.k-centre .sh{fill:color-mix(in srgb,var(--map-line) calc(var(--fade) * 100%),var(--bg));stroke:var(--map-line)}
+.n .lb{font:400 14px/1 var(--sans);fill:var(--map-line);text-anchor:middle;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round;opacity:var(--fade)}
 .n.k-theme .lb,.n.k-centre .lb{font-size:16px;font-weight:600}
 .n .lbg{fill:var(--bg)}
 .n .hit{fill:transparent}
 /* every node can be clicked (to spotlight it, see js/map.js section 7) and dragged: the pointing hand. Faint preview
    nodes can't be touched at all (.n.ghost). While dragging, everything shows grabbing */
+/* size: a node's shape is drawn a little smaller until it's opened, so open themes and topics stand out (the centre is
+   always full size). It grows and shrinks smoothly. Labels keep their size */
+.n .sz{transform-origin:0 0;transform:scale(.8);transition:transform .4s cubic-bezier(.2,.8,.3,1)}
+.n.open .sz,.n.k-centre .sz{transform:none}
 #g.dragging,#g.dragging .n{cursor:grabbing}
 /* reset button: a bare circular arrow, node-sized, at the bottom of the map, only while something is open.
    Its arrow lines up with the left edge of the 640px reading column below (the map and the column share a centre;
    -10px takes up the space around the arrow inside its 44px tap area) */
-.mapreset{position:absolute;bottom:0;left:calc(max(0px,50% - 320px) - 10px);z-index:2;display:grid;place-items:center;width:44px;height:44px;padding:0;color:var(--ink);background:none;border:0;border-radius:50%;cursor:pointer;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s,color .18s}
+.mapreset{position:absolute;bottom:0;left:calc(max(0px,50% - 320px) - 10px);z-index:2;display:grid;place-items:center;width:44px;height:44px;padding:0;color:var(--map-line);background:none;border:0;border-radius:50%;cursor:pointer;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s,color .18s}
 .mapreset span{font:400 30px/1 var(--sans)}
 .mapreset.on{opacity:1;visibility:visible}
-.mapreset:hover,.mapreset:focus-visible{color:var(--red)}
+.mapreset:hover,.mapreset:focus-visible{color:var(--map-line)}
 .n.hid,.e.hid{display:none}
 /* faint previews can't be interacted with: the pointer passes straight through them */
 .n.ghost{--fade:.32;pointer-events:none}
 .e.ghost{opacity:.4;stroke-dasharray:3 4}
-/* previews appear at once, already faint: no fade-in on nodes or threads, so outline, label and thread show together */
-.n.k-project .sh{stroke:var(--red)}
-.n:focus-visible .sh{stroke:var(--red);stroke-width:2.6}
+/* nodes and threads coming into view (a branch opening, a preview, a revealed neighbour) fade in together, and the
+   node's shape grows from small, rather than popping in. Same timing for both, so a node and its thread arrive as one */
+@keyframes map-appear{from{opacity:0}}
+@keyframes map-grow{from{transform:scale(.3)}}
+.n,.e{animation:map-appear .35s ease-out}
+.n .sz{animation:map-grow .4s cubic-bezier(.2,.8,.3,1)}
+.n.k-project .sh{stroke:var(--map-line)}
+.n:focus-visible .sh{stroke:var(--map-line);stroke-width:2.6}
 #g.focus .n:not(.on){--fade:.18}#g.focus .e:not(.on){opacity:.08}
 .e.on{stroke-width:2.2}
-.n .ul{stroke:var(--ink);stroke-width:1.2;vector-effect:non-scaling-stroke;opacity:0;transition:opacity .15s}
-/* the underline: on nodes that open (themes and topics with something under them) when hovered or spotlit, and on
-   projects with a write-up (links) when hovered. Other nodes are never underlined, except for keyboard focus */
-.n.has:hover .ul,.n.has.sel .ul,.n.link:hover .ul,.n:focus-visible .ul{opacity:var(--fade)}
-/* the spotlit project's arrow: click again to go to its page */
-.n .go{font:400 14px/1 var(--sans);fill:var(--red);paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round;visibility:hidden}
-.n.sel .go{visibility:visible}
+.n .ul{stroke:var(--map-line);stroke-width:1.2;vector-effect:non-scaling-stroke;opacity:0;transition:opacity .15s}
+/* the underline marks a link, and only that: the label of a node that links somewhere (a project with a write-up, a
+   topic with projects) underlines while the pointer is on the label itself, since clicking the label follows the link.
+   Nothing else is underlined (except for keyboard focus); the hand cursor and the faint previews show the rest is live */
+.n.link .lb:hover ~ .ul,.n.link .lbg:hover ~ .ul,.n:focus-visible .ul{opacity:var(--fade)}
+.n.link .lb{fill:var(--blue)}
+.n.link .ul{stroke:var(--blue);opacity:var(--fade)}
+.n.link .lb:hover ~ .ul,.n.link .lbg:hover ~ .ul,.n.link:focus-visible .ul{stroke:var(--red)}
+.n.k-topic.link .lb{fill:var(--map-line)}
+.n.k-topic.link .ul{stroke:var(--red);opacity:0}
+
+/* dark map: blueprint lines, with no shape or label fill masking the threads */
+:root[data-theme=dark] #g .n .sh,
+:root[data-theme=dark] #g .n.k-centre .sh,
+:root[data-theme=dark] #g .n .lbg{fill:none}
+:root[data-theme=dark] #g .n .lb{stroke:none}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme]) #g .n .sh,
+:root:not([data-theme]) #g .n.k-centre .sh,
+:root:not([data-theme]) #g .n .lbg{fill:none}
+:root:not([data-theme]) #g .n .lb{stroke:none}
+}
 
 /* text */
 .body p{margin:0 0 18px}
@@ -212,22 +249,21 @@ h1,h2{margin:0;font:var(--t-display)}
 /* topic tags (from content.js), on the same line as the links */
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
 /* tags link to the projects with that topic; the one a list is filtered to is filled in */
-.tags a{display:block;font:var(--t-label);color:var(--red);text-decoration:none;border:1px solid color-mix(in srgb,var(--red) 40%,transparent);border-radius:999px;padding:1px 9px;transition:background-color .15s,border-color .15s}
-.tags a:hover,.tags a:focus-visible{background:color-mix(in srgb,var(--red) 10%,transparent);border-color:var(--red)}
+.tags a{position:relative;isolation:isolate;overflow:hidden;display:block;font:var(--t-label);color:var(--red);text-decoration:none;border:1px solid var(--red);border-radius:999px;padding:1px 9px;transition:background-color .15s,border-color .15s}
+.tags a::before{content:"";position:absolute;inset:-400% -100%;z-index:-1;pointer-events:none;opacity:0;transform:rotate(45deg);background-image:radial-gradient(circle,color-mix(in srgb,var(--red) 35%,transparent) .65px,transparent .8px);background-size:3px 3px;transition:opacity .15s}
+.tags a:not(.on):hover::before,.tags a:not(.on):focus-visible::before{opacity:1}
 .tags a.on{background:var(--red);border-color:var(--red);color:var(--bg)}
 .foot{padding:112px 32px 56px}
-.fin{max-width:1104px;margin:0 auto;border-top:1px solid var(--ink);padding-top:32px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:24px}
+.fin{max-width:1104px;margin:0 auto;border-top:1px solid var(--ink);padding-top:32px;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-items:center;gap:24px}
 .fcol{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 22px;font:var(--t-small);font-weight:500}
 .fcol a{padding:10px 0}
 .fcol .cta{padding:0 16px;min-height:40px;align-self:center}
-.fnav{justify-content:flex-end;font:var(--t-name)}
+.fnav{justify-content:center;font:var(--t-name)}
 .fnav a{color:var(--ink);text-decoration:none}.fnav a:hover,.fnav a:focus-visible{color:var(--ink);text-decoration:underline;text-decoration-color:var(--red);text-decoration-thickness:2px;text-underline-offset:6px}
-.fhome{line-height:0;justify-self:center}
 
 @media (max-width:900px){
 .foot{padding:80px 20px 40px}
 .fin{grid-template-columns:minmax(0,1fr);justify-items:center;gap:4px}
-.fhome,.fspace{display:none}
 .fnav{justify-content:center;flex-wrap:nowrap;white-space:nowrap}
 }
 @media (max-width:1100px){
@@ -241,8 +277,8 @@ h1,h2{margin:0;font:var(--t-display)}
 .mapbox{padding:0 20px}
 }
 @media (max-width:760px){
-.fig{height:auto;overflow:visible;margin:0;padding:0}
-#g{position:static;width:100%;height:auto;max-width:640px;margin:0 auto;touch-action:pan-y}
+/* on touch screens a swipe across the map scrolls the page; dragging a node still moves it */
+#g{touch-action:pan-y}
 :root{--t-display:500 36px/1.2 var(--serif)}
 .top .in{padding:6px 20px}
 }
@@ -260,4 +296,4 @@ html{scroll-padding-top:64px}
 .navname{font-size:17px}
 .nav{gap:0 10px;font-size:15px}
 }
-@media (prefers-reduced-motion:reduce){.mapreset,.pop,.anchor,.fn,.e,.n,.links.ping .cta,.links.ping a{transition:none;animation:none}}
+@media (prefers-reduced-motion:reduce){.mapreset,.pop,.anchor,.fn,.e,.n,.n .sz,.links.ping .cta,.links.ping a{transition:none;animation:none}}

@@ -206,9 +206,10 @@ const addLinkPreviews = (root = document) => {
     if (document.getElementById("pop-" + key)) return; // one pop-out per address, shared by its links
 
     const figure = document.createElement("figure");
-    figure.className = "pop";
+    const previewUrl = new URL(preview.href, location.origin);
+    figure.className = previewUrl.origin !== location.origin ? "pop film-preview" : "pop";
     figure.id = "pop-" + key;
-    figure.innerHTML = `<img src="/media/previews/${preview.file}.jpg" width="240" alt="Preview of ${escapeHtml(preview.caption)}" style="display:block;width:240px;height:auto;border:1px solid var(--rule)"><figcaption class="cap">${escapeHtml(preview.caption)}</figcaption>`;
+    figure.innerHTML = `<span class="film-frame"><img src="/media/previews/${preview.file}.jpg" width="240" alt="Preview of ${escapeHtml(preview.caption)}" style="display:block;width:240px;height:auto;border:1px solid var(--rule)"></span><figcaption class="cap">${escapeHtml(preview.caption)}</figcaption>`;
     document.body.appendChild(figure);
   });
 };

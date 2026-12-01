@@ -11,6 +11,7 @@ sitting on threads (the measuring is in tools/map-metrics.js), then prints a
 report. Exits with status 1 if anything visible overlaps.
 
 Options:
+    --width PX         window width to check at (default 1300; try 390 for a phone)
     --keep             keep the temporary build and print where it is
     --chrome PATH      Chrome or Edge to use, if it isn't found automatically
 
@@ -20,6 +21,7 @@ import argparse, functools, html, http.server, json, os, re, shutil, socketserve
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HERE = os.path.dirname(os.path.abspath(__file__))
+WIDTH = 1300  # the window width checked at (--width)
 VISIBLE = ["labelOnLabel", "labelOnShape", "crossings", "nodeOnThread"]
 NOTES = ["throughLabel", "throughOwnLabel"]
 LABELS = {
@@ -41,7 +43,7 @@ let i = 0;
 const next = () => {
   if (i >= states.length) { document.body.setAttribute("data-results", JSON.stringify(results)); return; }
   const frame = document.createElement("iframe");
-  frame.style.cssText = "width:1300px;height:800px";
+  frame.style.cssText = "width:WIDTHpx;height:800px";
   frame.src = "/map-check.html#" + encodeURIComponent(JSON.stringify({ open: states[i] }));
   const done = (e) => { removeEventListener("message", done); results.push({ state: states[i], ...e.data }); frame.remove(); i++; next(); };
   addEventListener("message", done);
@@ -81,7 +83,7 @@ def prepare(site):
         sys.exit("Couldn't find </head> in the built homepage.")
     page = page.replace("</head>", '<script src="/map-metrics.js"></script>\n</head>', 1)
     open(os.path.join(site, "map-check.html"), "w", encoding="utf-8").write(page)
-    open(os.path.join(site, "map-check-runner.html"), "w", encoding="utf-8").write(RUNNER)
+    open(os.path.join(site, "map-check-runner.html"), "w", encoding="utf-8").write(RUNNER.replace("WIDTH", str(WIDTH)))
 
 
 class QuietHandler(http.server.SimpleHTTPRequestHandler):
@@ -139,7 +141,7 @@ def report(results):
               "of that file); a shorter shortTitle helps long labels; MAP_SETTINGS in js/map.js tunes the layout.")
     else:
         print("No visible overlaps. ('Hidden notes' are threads passing behind labels, which the labels' backing hides.)")
-    print("Map scale is how large the map is drawn at a 1300px-wide window (1.00 = full size).")
+    print(f"Map scale is how large the map is drawn at a {WIDTH}px-wide window (1.00 = full size).")
     return any_visible
 
 
@@ -149,7 +151,10 @@ def main():
     ap = argparse.ArgumentParser(description="Check the interest map for overlapping labels and crossed threads.")
     ap.add_argument("--keep", action="store_true", help="keep the temporary build")
     ap.add_argument("--chrome", help="path to Chrome or Edge")
+    ap.add_argument("--width", type=int, default=1300, help="window width to check at (390 for a phone)")
     args = ap.parse_args()
+    global WIDTH
+    WIDTH = args.width
 
     chrome = find_chrome(args.chrome)
     site = tempfile.mkdtemp(prefix="map-check-")
