@@ -8,14 +8,14 @@
 #   projectLabel  (with project) e.g. "Capstone Project"
 
 education:
-- when: 2023–2024
+- when: 2023–24
   title: Master of Public Policy in Digital Society (MPP-DS)
   href: https://publicpolicy.mcmaster.ca/digital/
   details:
   - McMaster University
   project: academic-capture
   projectLabel: Capstone Project
-- when: 2019–2023
+- when: 2019–23
   title: Honours Arts & Science and Computer Science (B. Arts Sc.)
   href: https://artsci.mcmaster.ca/
   details:
