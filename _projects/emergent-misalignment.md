@@ -4,7 +4,7 @@ shortTitle: Emergent Misalignment
 featured: true
 ongoing: true
 when: 2026
-context: AI Safety Hub, Edinburgh
+context: AI Safety Hub Edinburgh
 topics:
 - Interpretability
 image:

@@ -81,6 +81,12 @@ mix-blend-mode:soft-light}
 .note b,.fn{font:var(--t-label);line-height:1;color:var(--red)}
 .note b{margin-right:6px}
 .cap{margin-top:8px;font:var(--t-caption);color:var(--mute)}
+.selection-measure{position:fixed;z-index:60;width:48px;color:var(--map-line);pointer-events:none}
+.selection-measure[hidden]{display:none}
+.selection-measure svg{display:block;width:48px;height:100%;overflow:visible}
+.selection-measure path{fill:none;stroke:currentColor;stroke-width:1;vector-effect:non-scaling-stroke;stroke-linecap:square}
+.selection-measure output{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);padding:1px 5px;
+background:var(--bg);font:500 11px/1.4 var(--mono);letter-spacing:.04em;white-space:nowrap}
 .ph{background:var(--kraft);display:grid;place-items:center;align-content:center;gap:8px;color:var(--mute);font:var(--t-label)}
 .anchor{background:none;border:0;padding:0 3px;margin:0 -3px;font:inherit;color:inherit;letter-spacing:inherit;cursor:help;text-align:inherit;transition:background-color .18s}
 .fn{background:none;border:0;margin-left:1px;padding:2px 4px;cursor:help;vertical-align:super;transition:background-color .18s}
@@ -273,6 +279,7 @@ h1,h2{margin:0;font:var(--t-display)}
 .row{grid-template-columns:minmax(0,1fr);padding:0 20px}
 .mapreset{left:-10px}
 .main,.side{grid-column:1}
+.main{width:100%;max-width:640px;margin-inline:auto}
 .row{position:relative}
 .side{position:static}
 .pop{position:absolute;width:auto;max-width:min(300px,calc(100vw - 32px));transform:none;margin:0;display:none;z-index:25;background:var(--card);padding:10px;border:1px solid var(--rule);box-shadow:0 10px 28px -14px rgba(0,0,0,.45)}

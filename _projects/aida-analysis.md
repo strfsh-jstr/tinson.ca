@@ -2,7 +2,7 @@
 title: Legislative Analysis of Canada’s AI and Data Act
 shortTitle: AIDA (Bill C-27)
 when: 2023
-context: McMaster University
+context: Policy analysis, McMaster University
 topics:
 - Regulation
 links:

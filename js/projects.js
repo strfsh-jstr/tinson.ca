@@ -39,7 +39,7 @@
       if (status) {
         status.innerHTML = topic
           ? `${shown ? "Tagged" : "Nothing tagged"}` +
-            `<ul class="tags"><li><a href="/projects.html" aria-label="${escapeHtml(topic)}: show all projects">${escapeHtml(topic)}</a></li></ul>`
+            `<ul class="tags"><li><a class="on" href="/projects.html" aria-current="true" aria-label="${escapeHtml(topic)}: show all projects">${escapeHtml(topic)}</a></li></ul>`
           : statusNormally;
       }
       document.title = topic ? `${topic} · ${titleNormally}` : titleNormally;

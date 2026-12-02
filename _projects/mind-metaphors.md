@@ -2,7 +2,7 @@
 title: The History of the Mind-as-Machine Metaphor
 shortTitle: Mind as Machine
 when: 2021
-context: ARTSSCI 4HS3, McMaster University
+context: Essay, McMaster University
 topics:
 - Cybernetics
 - Metaphor
