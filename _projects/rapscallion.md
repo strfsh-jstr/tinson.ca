@@ -6,9 +6,6 @@ context: Brand imagery, The Other Bird
 topics:
 - Photography
 - Food
-links:
-- label: rapandco.ca ↗
-  href: https://rapandco.ca/
 # the page is set dark, whatever the site's theme (styles.css, "moody pages")
 mood: noir
 # opens a picture whole, full screen, when it's clicked
@@ -49,7 +46,7 @@ gallery:
     w: 900
     h: 1600
     cols: 4
-    alt: Against black-painted brick, one hand pours a thin stream of cream from a small glass into a dark drink held up by another hand
+    alt: Against black-painted brick, one hand pours a shot of stout beer from a small glass into a dark drink held up by another hand
   - cols: 2
     stack:
     - src: media/images/rapscallion/prime-rib.jpg
@@ -87,4 +84,4 @@ gallery:
     cols: 4
     alt: Two hands present a wooden board of cured meats, cheeses, sliced baguette and pickles against a dark green curtain
 ---
-Brand photography for Rapscallion & Co., a cheeky small plate restaurant hung with art ceiling to floor and known for its adventerous dishes. The vibe is mischievous, mysterious and moody.
+Brand imagery for [Rapscallion & Co.](https://rapandco.ca), a cheeky small plate restaurant hung with art ceiling to floor and known for its adventerous gastronomy. Inspired by the old masters,the vibe is mischievous, mysterious and moody.

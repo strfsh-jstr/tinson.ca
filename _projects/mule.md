@@ -4,11 +4,9 @@ shortTitle: The Mule
 when: 2025
 context: Menu photography, The Other Bird
 topics:
-- Food
 - Photography
-links:
-- label: themule.ca ↗
-- https://www.themule.ca/
+- Food
+mood: noir
 scripts:
 - /js/gallery.js
 image:
@@ -62,6 +60,5 @@ gallery:
       w: 1050
       h: 1400
       alt: A hand holds a crispy taco topped with salsa, greens and shredded radish against a warm stone wall
-mood: noir
 ---
-Brand and menu photography for The Mule, a swanky little taco joint. Graffiti cover the walls, discs spin every weekend, and doors stay open 'til late. Tactile textures, flash photography, and vibrant dishes defines its bold graphic identity.
+Brand and menu photography for [The Mule](https://themule.ca), a swanky little taco joint. Graffiti cover the walls, discs spin every weekend, and doors stay open 'til late. Tactile textures, flash photography, and vibrant dishes defines its bold graphic identity.
