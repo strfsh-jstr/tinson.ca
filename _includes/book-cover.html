@@ -1,0 +1,13 @@
+{%- comment -%}
+  Sets cover_src to a book's cover image, or to "" if it has none:
+    {% include book-cover.html book=book %}
+  A cover path in media/ is made relative to the site; an isbn fetches the cover from Open Library
+  (default=false makes Open Library send nothing, not a blank image, when it has no cover).
+{%- endcomment -%}
+{%- assign cover_src = "" -%}
+{%- if include.book.cover -%}
+  {%- assign cover_src = include.book.cover -%}
+  {%- unless cover_src contains "://" -%}{%- assign cover_src = cover_src | prepend: "/" | replace: "//", "/" | relative_url -%}{%- endunless -%}
+{%- elsif include.book.isbn -%}
+  {%- assign cover_src = "https://covers.openlibrary.org/b/isbn/" | append: include.book.isbn | append: "-M.jpg?default=false" -%}
+{%- endif -%}

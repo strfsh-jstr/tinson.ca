@@ -1,0 +1,19 @@
+{%- comment -%}
+  What I'm currently reading: the first book in the reading list in _data/books.yml (the bookshelf shows them all).
+  Included twice on the homepage:
+    part="link"  the word "reading" in the intro: a link to the bookshelf that, on hover or focus, shows the pop-out
+    part="pop"   the pop-out, in the margin beside it: the book's cover and title
+  With nothing in the reading list, the word is a plain link to the bookshelf and there's no pop-out.
+{%- endcomment -%}
+{%- assign book = site.data.books.reading | first -%}
+{%- if include.part == "link" -%}
+<a href="{{ "/bookshelf.html" | relative_url }}"{% if book %} data-pop="reading"{% endif %}>reading</a>
+{%- elsif include.part == "pop" and book -%}
+{%- include book-cover.html book=book %}
+  <figure class="pop reading-cover" id="pop-reading">
+    {%- if cover_src != "" %}
+    <img src="{{ cover_src }}" alt="Cover of {{ book.title | escape }}" onerror="this.remove()" style="display:block;width:140px;height:auto">
+    {%- endif %}
+    <figcaption class="cap">Currently reading: {{ book.title }}{% if book.author %} by {{ book.author }}{% endif %}</figcaption>
+  </figure>
+{%- endif -%}

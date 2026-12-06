@@ -1,0 +1,21 @@
+{%- comment -%}
+  One book on the bookshelf page (from _data/books.yml): its cover on the left, title, author and note on the right.
+    {% include book.html book=book %}
+  Without a cover, or if the cover fails to load, a plain card with the title stands in.
+{%- endcomment -%}
+{%- assign book = include.book -%}
+{%- include book-cover.html book=book %}
+<article class="book">
+  <div class="book-cover" aria-hidden="true"><span class="book-ph">{{ book.title }}</span>
+    {%- if cover_src != "" %}<img src="{{ cover_src }}" alt="" width="84" loading="lazy" onerror="this.remove()">{% endif -%}
+  </div>
+  <div>
+    <h3 class="book-t">{% if book.href %}<a href="{{ book.href }}" target="_blank" rel="noopener">{{ book.title }}</a>{% else %}{{ book.title }}{% endif %}</h3>
+    {%- if book.author %}
+    <div class="where">{{ book.author }}</div>
+    {%- endif %}
+    {%- if book.note %}
+    <p class="book-note">{{ book.note }}</p>
+    {%- endif %}
+  </div>
+</article>

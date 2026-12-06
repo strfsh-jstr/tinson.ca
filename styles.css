@@ -172,6 +172,19 @@ a[href^="http"]:not(.n):hover,a[href^="http"]:not(.n):focus-visible,a[href^="htt
 .body p{margin:0 0 18px}
 .links{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;margin-top:26px;font:var(--t-small);font-weight:500}
 .cta{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;background:var(--blue);color:var(--onblue);text-decoration:none;font-weight:500}
+/* the cover pop-out of "reading" in the intro (_includes/reading.html) */
+.reading-cover img{box-shadow:0 8px 20px -12px rgba(0,0,0,.5)}
+/* the bookshelf page (bookshelf.html): each book a row like an experience entry, the cover where the years would be.
+   Under the cover, a card with the title shows while it loads, and if it has none */
+.shelf .book{display:grid;grid-template-columns:84px minmax(0,1fr);column-gap:24px;padding:20px 0;border-top:1px solid var(--rule)}
+.shelf .book:last-child{border-bottom:1px solid var(--rule)}
+.book-cover{position:relative;width:84px;aspect-ratio:2/3;background:var(--kraft);overflow:hidden}
+.book-ph{position:absolute;inset:0;padding:8px;font:var(--t-caption);font-size:11px;line-height:1.3;color:var(--mute);overflow:hidden}
+.book-cover img{position:relative;display:block;width:100%;height:100%;object-fit:cover;box-shadow:0 8px 20px -12px rgba(0,0,0,.5)}
+.book-t{margin:0;font:var(--t-name);text-wrap:balance}
+.book-t a{color:var(--ink);text-decoration-color:var(--graphite)}
+.book-t a:hover,.book-t a:focus-visible{text-decoration-color:var(--red)}
+.book-note{margin:8px 0 0;font:var(--t-small)}
 /* "Contact" from the nav: the links give a short wiggle, one after another */
 .links.ping a{animation:wiggle .5s ease-in-out}
 .links.ping a:nth-child(2){animation-delay:.06s}.links.ping a:nth-child(3){animation-delay:.12s}.links.ping a:nth-child(4){animation-delay:.18s}

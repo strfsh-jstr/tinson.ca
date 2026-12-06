@@ -1,0 +1,62 @@
+# BOOKS: the bookshelf page (bookshelf.html), and "reading" in the homepage intro.
+#
+#   reading       what I'm reading now. Shown on the homepage (the covers, on hover) and at the top of the bookshelf
+#   recommended   books I'd recommend, in sections (Fiction, Non-fiction, ...). Each section has:
+#                   section   its heading
+#                   books     its books, in the order listed here
+#
+# Leave a list empty ([]) to hide it. Each book has:
+#   title     the book's title
+#   author    (optional) who wrote it
+#   href      (optional) a link for the title, e.g. its publisher or Bookshop page
+#   isbn      (optional) its ISBN: the cover is then fetched from Open Library
+#   cover     (optional) instead of isbn, a cover image: a path in media/ or a full URL
+#   note      (optional) a line or two about it: why I'd recommend it, or what I make of it so far
+
+reading:
+- title: Invisible Cities
+  author: Italo Calvino
+  isbn: "9780156453806"
+- title: A Social History of Analytic Philosophy
+  author: Christoph Schuringa
+  isbn: "9781804292099"
+- title: Gödel, Escher, Bach
+  author: Douglas Hofstadter
+  isbn: "9780465026852"
+
+recommended:
+- section: Recommended fiction
+  books:
+  - title: The Overstory
+    author: Richard Powers
+    isbn: "9780393635522"
+  - title: Zen and the Art of Motorcycle Maintenance
+    author: Robert M. Pirsig
+    isbn: "9780061908019"
+  - title: If on a Winter's Night a Traveler
+    author: Italo Calvino
+    isbn: "9780156439619"
+  - title: Death's End
+    author: Cixin Liu
+    isbn: "9780765377104"
+  - title: Wittgenstein's Mistress
+    author: David Markson
+    isbn: "9780916583255"
+
+- section: Recommended non-fiction
+  books:
+  - title: A Brief History of Intelligence
+    author: Max Solomon Bennett
+    isbn: "9780008560133"
+  - title: Thinking in Systems
+    author: Donella Meadows
+    isbn: "9781603580557"
+  - title: Because Internet
+    author: Gretchen McCulloch
+    isbn: "9780735210936"
+  - title: Metaphors We Live By
+    author: George Lakoff and Mark Johnson
+    isbn: "9780226468013"
+  - title: The Origins of Virtue
+    author: Matt Ridley
+    isbn: "9780140264456"
