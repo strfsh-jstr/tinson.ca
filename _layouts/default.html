@@ -57,16 +57,17 @@
 </filter></svg>
 <header class="top" id="top">
   <div class="in">
-    <div class="nn"><a class="navname title" href="{% if home %}#top{% else %}{{ "/" | relative_url }}{% endif %}" data-pop="portrait">Tinson Chen</a>
-    <figure class="pop" id="pop-portrait">
-      <img src="{{ "/media/site/profile.jpg" | relative_url }}" width="200" height="250" alt="Tinson Chen smiling outdoors in a dark jacket, long dark hair and round glasses, with snow-capped hills behind" style="display:block;width:200px;height:auto">
-      <figcaption class="cap">Tinson Chen: generalist, technologist, wonk.</figcaption>
-    </figure></div>
+    <div class="nn">
     {% if home -%}
     <a class="brand" href="#top" aria-label="Tinson Chen, back to top"><img src="{{ "/media/site/logo.svg" | relative_url }}" class="tlogo" width="58" height="58" alt="" aria-hidden="true"></a>
     {%- else -%}
     <a class="brand" href="{{ "/" | relative_url }}" aria-label="Tinson Chen, home"><img src="{{ "/media/site/logo.svg" | relative_url }}" class="tlogo" width="58" height="58" alt="" aria-hidden="true"></a>
     {%- endif %}
+    <a class="navname title" href="{% if home %}#top{% else %}{{ "/" | relative_url }}{% endif %}" data-pop="portrait">Tinson Chen</a>
+    <figure class="pop" id="pop-portrait">
+      <img src="{{ "/media/site/profile.jpg" | relative_url }}" width="200" height="250" alt="Tinson Chen smiling outdoors in a dark jacket, long dark hair and round glasses, with snow-capped hills behind" style="display:block;width:200px;height:auto">
+      <figcaption class="cap">Tinson Chen: generalist, technologist, wonk.</figcaption>
+    </figure></div>
     <nav class="nav" aria-label="Primary">{% include nav.html home=home %}</nav>
   </div>
 </header>

@@ -44,15 +44,15 @@ a:hover{text-decoration-color:var(--red);text-decoration-thickness:2px}
 .top{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid transparent;transition:border-color .25s,transform .3s ease}
 .top.away{transform:translateY(-105%)}
 .top.scrolled{border-bottom-color:var(--rule)}
-.top .in{max-width:1280px;margin:0 auto;padding:8px 32px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px}
-.nn{position:relative;justify-self:start}
+.top .in{max-width:1280px;margin:0 auto;padding:8px 32px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px}
+.nn{position:relative;justify-self:start;display:flex;align-items:center;gap:14px}
 .nn .pop{top:calc(100% + 18px);left:0;width:auto}
 .navname{font:var(--t-name);color:var(--ink);text-decoration:none}
 .brand{display:block;line-height:0;color:var(--blue)}
 .tlogo{color:var(--blue);display:block}
-/* the logo is drawn for paper: on dark pages and in dark mode it steps aside, keeping its place in the header */
-.mood-noir .brand,:root[data-theme=dark] .brand{visibility:hidden}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .brand{visibility:hidden}}
+/* the logo is drawn for paper: on dark pages and in dark mode it steps aside and the name moves up to the left edge */
+.mood-noir .brand,:root[data-theme=dark] .brand{display:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .brand{display:none}}
 .cls-1{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:var(--lw,12px)}
 .nav{justify-self:end;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0 24px;font:var(--t-name)}
 .nav a{color:var(--ink);text-decoration:none;padding:12px 2px;display:inline-block}
