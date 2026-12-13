@@ -2,25 +2,37 @@
    IDEA   a printed book chapter: one reading column, figures and notes slipping out into the margin
    PICTURE the persistence map, a springy thread-and-node network you can tug
    COLOUR paper and ink, print blue for the name and links, stamp red for notes and dates; night blue at night
-   TYPE   EB Garamond for names, titles and nav; IBM Plex Mono italic for captions; Inter Tight for reading, dates, labels and the map
+   TYPE   Inter Tight for titles, the name, nav and clock; IBM Plex Mono for reading, dates, labels, the map and (italic) captions
    LAYOUT centred 640px column, margin column on the right for pop-outs; stacks below 1100px */
 :root{color-scheme:light dark;
 --bg:light-dark(#FCFBF8,#0F1B3D);--ink:light-dark(#161513,#F4EFE3);--mute:light-dark(#5E5A52,#B9C0D4);--graphite:color-mix(in srgb,var(--mute) 45%,transparent);--map-line:light-dark(var(--blue),#A8D5CB);
 --rule:light-dark(#D9CFBD,#2C3B68);--card:light-dark(#FFFEFB,#16244D);--kraft:light-dark(#D9CFBD,#24335F);
 --blue:light-dark(#213E8F,#A8D5CB);--red:light-dark(#C21D14,#F27C6B);--wash:light-dark(#F2D5CF,#3B2B4A);--onblue:light-dark(#F4EFE3,#0F1B3D)}
-:root{--serif:'EB Garamond',Garamond,Georgia,serif;--mono:'IBM Plex Mono',ui-monospace,'Cascadia Mono',Consolas,monospace;--sans:'Inter Tight',system-ui,sans-serif;
---t-display:500 40px/1.2 var(--serif);--t-name:500 21px/1.3 var(--serif);--t-caption:italic 400 13px/1.5 var(--mono);
---t-body:400 17px/1.65 var(--sans);--t-small:400 15px/1.5 var(--sans);--t-label:500 13px/1.4 var(--sans)}
+:root{--mono:'IBM Plex Mono',ui-monospace,'Cascadia Mono',Consolas,monospace;--sans:'Inter Tight',system-ui,sans-serif;
+--t-display:500 40px/1.2 var(--sans);--t-title:500 21px/1.3 var(--sans);--t-name:500 21px/1.3 var(--sans);--t-caption:italic 400 13px/1.5 var(--mono);
+--t-body:400 17px/1.65 var(--mono);--t-small:400 15px/1.5 var(--mono);--t-label:500 13px/1.4 var(--mono)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 /* scrollbar-gutter: keep the scrollbar's space even on pages too short to scroll, so the layout doesn't shift sideways */
 html{scroll-padding-top:88px;scrollbar-gutter:stable}
 body{margin:0;background:var(--bg);color:var(--ink);font:var(--t-body);overflow-x:clip}
+/* INKED PAGE  in every mode the page's words and the logo go through the #ink filter in
+   _layouts/default.html, so their ink bleeds and fades unevenly; only the outermost text element is filtered, so nested
+   text isn't inked twice; text the scripts build (footnotes, the clock, the projects status line) is listed here
+   too. Buttons, tags, the map, the selection gauge and the photo viewer's arrows get #ink-edge: the same edges and bleed, without the fading.
+   A faint grain lies over every page like the tooth of a sheet */
+:root{--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E")}
+:is(h1,h2,h3,h4,p,li,blockquote,dd,figcaption,.when,.what,.where,.st,.navname,.nav a,.fnav a,.links a,.lk > a,.sechead > a,.more .main a,.tlogo,.note,.clk,.lbl):not(:is(li,blockquote,dd) *,.tags li,.cta,:has(.tags,.cta)){filter:url(#ink)}
+:is(.cta,.tags a,#g,.selection-measure,.lightbox button){filter:url(#ink-edge)}
+/* the grain glows faintly on dark pages and sinks in like ink on paper */
+body::after{content:"";position:fixed;inset:0;z-index:40;pointer-events:none;opacity:.05;mix-blend-mode:overlay;background-image:var(--grain)}
+:root[data-theme=light] body:not(.mood-noir)::after{opacity:.09;mix-blend-mode:multiply}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]) body:not(.mood-noir)::after{opacity:.09;mix-blend-mode:multiply}}
 ::selection{color:var(--ink);background:light-dark(#F2D675,#2C3B68)}
 a{color:var(--blue);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
 a:hover{text-decoration-color:var(--red);text-decoration-thickness:2px}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-.title{font-family:var(--serif);font-weight:500;letter-spacing:-.01em;text-wrap:balance}
+.title{font-family:var(--sans);font-weight:500;letter-spacing:-.01em;text-wrap:balance}
 .mute{color:var(--mute)}
 /* section labels (EDUCATION, ROLES, FEATURED, ALL PROJECTS, TAGGED [topic]): the same height and the same 8px gap to the
    divider below everywhere, whether or not they hold a tag */
@@ -65,7 +77,7 @@ background:
 repeating-radial-gradient(circle at 20% 30%,rgba(255,255,255,.22) 0 .35px,rgba(0,0,0,.12) .7px 1.2px,transparent 1.6px 3px),
 linear-gradient(115deg,rgba(255,255,255,.06),rgba(0,0,0,.12));
 mix-blend-mode:soft-light}
-/* the Edinburgh clock pop-out: a large time in the name serif, with zone, day and the gap to the visitor's time underneath */
+/* the Edinburgh clock pop-out: a large time in the name's type, with zone, day and the gap to the visitor's time underneath */
 .pop.clock{width:auto;white-space:nowrap}
 .clk{font:var(--t-name);line-height:1;color:var(--ink)}
 .clk-t{font-size:40px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
@@ -113,7 +125,7 @@ a[href^="http"]:not(.n):hover,a[href^="http"]:not(.n):focus-visible,a[href^="htt
 .n .sh{fill:var(--bg);stroke:var(--map-line);stroke-width:2;vector-effect:non-scaling-stroke;stroke-opacity:var(--fade)}
 .n.k-theme .sh{stroke:var(--map-line)}
 .n.k-centre .sh{fill:color-mix(in srgb,var(--map-line) calc(var(--fade) * 100%),var(--bg));stroke:var(--map-line)}
-.n .lb{font:400 14px/1 var(--sans);fill:var(--map-line);text-anchor:middle;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round;opacity:var(--fade)}
+.n .lb{font:400 14px/1 var(--mono);fill:var(--map-line);text-anchor:middle;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round;opacity:var(--fade)}
 .n.k-theme .lb,.n.k-centre .lb{font-size:16px;font-weight:600}
 .n .lbg{fill:var(--bg)}
 .n .hit{fill:transparent}
@@ -128,7 +140,7 @@ a[href^="http"]:not(.n):hover,a[href^="http"]:not(.n):focus-visible,a[href^="htt
    Its arrow lines up with the left edge of the 640px reading column below (the map and the column share a centre;
    -10px takes up the space around the arrow inside its 44px tap area) */
 .mapreset{position:absolute;bottom:0;left:calc(max(0px,50% - 320px) - 10px);z-index:2;display:grid;place-items:center;width:44px;height:44px;padding:0;color:var(--map-line);background:none;border:0;border-radius:50%;cursor:pointer;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s,color .18s}
-.mapreset span{font:400 30px/1 var(--sans)}
+.mapreset span{font:400 30px/1 var(--mono)}
 .mapreset.on{opacity:1;visibility:visible}
 .mapreset:hover,.mapreset:focus-visible{color:var(--map-line)}
 .n.hid,.e.hid{display:none}
@@ -181,7 +193,7 @@ a[href^="http"]:not(.n):hover,a[href^="http"]:not(.n):focus-visible,a[href^="htt
 .book-cover{position:relative;width:84px;aspect-ratio:2/3;background:var(--kraft);overflow:hidden}
 .book-ph{position:absolute;inset:0;padding:8px;font:var(--t-caption);font-size:11px;line-height:1.3;color:var(--mute);overflow:hidden}
 .book-cover img{position:relative;display:block;width:100%;height:100%;object-fit:cover;box-shadow:0 8px 20px -12px rgba(0,0,0,.5)}
-.book-t{margin:0;font:var(--t-name);text-wrap:balance}
+.book-t{margin:0;font:var(--t-title);text-wrap:balance}
 .book-t a{color:var(--ink);text-decoration-color:var(--graphite)}
 .book-t a:hover,.book-t a:focus-visible{text-decoration-color:var(--red)}
 .book-note{margin:8px 0 0;font:var(--t-small)}
@@ -205,7 +217,7 @@ h1,h2{margin:0;font:var(--t-display)}
 .entry{display:grid;grid-template-columns:78px minmax(0,1fr);column-gap:20px;padding:14px 0;border-top:1px solid var(--rule)}
 .entry:last-child{border-bottom:1px solid var(--rule)}
 .when{font:var(--t-label);color:var(--red);padding-top:6px;white-space:nowrap}
-.what{font:var(--t-name)}
+.what{font:var(--t-title)}
 .what a{color:var(--ink);text-decoration-color:color-mix(in srgb,var(--mute) 45%,transparent)}
 .what a:hover,.what a:focus-visible{text-decoration-color:var(--red)}
 .where{font:var(--t-label);color:var(--mute);margin-top:2px}
@@ -225,7 +237,7 @@ h1,h2{margin:0;font:var(--t-display)}
 .more .main{margin-top:30px;padding-top:20px;border-top:1px solid var(--rule);font:var(--t-small);font-weight:500}
 .proj .st{font:var(--t-label);color:var(--mute)}
 .proj .st b{color:var(--red);font-weight:inherit}
-.proj h3{margin:6px 0 0;font:var(--t-name);text-wrap:balance}
+.proj h3{margin:6px 0 0;font:var(--t-title);text-wrap:balance}
 .pt{color:var(--ink);transition:background-color .18s}
 .proj p{margin:10px 0 0}
 .proj .lk{margin-top:10px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;font:var(--t-small);font-weight:500}
@@ -236,8 +248,8 @@ h1,h2{margin:0;font:var(--t-display)}
 /* on a paper's page, the files sit in the byline (links in the usual link style), and the tags close the page */
 .proj .st.byline a{font:inherit}
 .more-on{margin-top:40px;padding-top:20px;border-top:1px solid var(--rule)}
-.paper h2{margin:40px 0 0;font:var(--t-name);font-size:24px;text-wrap:balance}
-.paper h3{margin:28px 0 0;font:var(--t-name);text-wrap:balance}
+.paper h2{margin:40px 0 0;font:var(--t-title);font-size:24px;text-wrap:balance}
+.paper h3{margin:28px 0 0;font:var(--t-title);text-wrap:balance}
 .paper h4{margin:22px 0 0;font:var(--t-body);font-weight:600}
 .paper p,.paper ul,.paper ol,.paper blockquote,.paper table{margin:12px 0 0}
 .paper ul,.paper ol{padding-left:24px}
@@ -302,7 +314,7 @@ h1,h2{margin:0;font:var(--t-display)}
 @media (max-width:760px){
 /* on touch screens a swipe across the map scrolls the page; dragging a node still moves it */
 #g{touch-action:pan-y}
-:root{--t-display:500 36px/1.2 var(--serif)}
+:root{--t-display:500 36px/1.2 var(--sans)}
 .top .in{padding:6px 20px}
 }
 /* phones: one slim row, name on the left and links on the right; the logo steps aside (the name already goes home) */
@@ -329,8 +341,6 @@ body.mood-noir{--bg:#0D0B09;--ink:#EDE5D6;--mute:#A0937F;--graphite:#5A5145;--ma
 --rule:var(--card);--card:#17140F;--kraft:#2B261F;--blue:#D2A968;--red:#E35D4F;--wash:#2A1A14;--onblue:#0D0B09}
 .mood-noir .fin{border-top-color:var(--rule)}
 .mood-noir ::selection{color:#0D0B09;background:#D2A968}
-.mood-noir::after{content:"";position:fixed;inset:0;z-index:40;pointer-events:none;opacity:.08;mix-blend-mode:overlay;
-background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E")}
 /* the header and footer links match the project's brass-coloured external link */
 .mood-noir .top .navname,.mood-noir .top .nav a,.mood-noir .top .nav a:hover,.mood-noir .top .nav a:focus-visible,
 .mood-noir .fnav a,.mood-noir .fnav a:hover,.mood-noir .fnav a:focus-visible{color:var(--blue)}
@@ -357,7 +367,7 @@ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
 .lightbox::backdrop{background:transparent}
 .lightbox[open]{display:grid;place-items:center}
 .lightbox img{max-width:calc(100vw - 48px);max-height:calc(100dvh - 48px);width:auto;height:auto;display:block}
-.lightbox button{position:fixed;top:50%;translate:0 -50%;width:56px;height:56px;padding:0;border:0;background:none;color:inherit;font:300 36px/1 var(--sans);cursor:pointer;opacity:.6}
+.lightbox button{position:fixed;top:50%;translate:0 -50%;width:56px;height:56px;padding:0;border:0;background:none;color:inherit;font:300 36px/1 var(--mono);cursor:pointer;opacity:.6}
 .lightbox button:hover,.lightbox button:focus-visible{opacity:1}
 .lightbox .prev{left:8px}.lightbox .next{right:8px}
 .lightbox .close{top:28px;right:8px;translate:none;font-size:28px}
