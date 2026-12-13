@@ -34,6 +34,7 @@ a:hover{text-decoration-color:var(--red);text-decoration-thickness:2px}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .title{font-family:var(--sans);font-weight:500;letter-spacing:-.01em;text-wrap:balance}
 .mute{color:var(--mute)}
+.mute,.clk-z,.cap,.ph,.book-ph,.where,.proj .st,.paper blockquote p:last-child:not(:first-child){font-style:italic}
 /* section labels (EDUCATION, ROLES, FEATURED, ALL PROJECTS, TAGGED [topic]): the same height and the same 8px gap to the
    divider below everywhere, whether or not they hold a tag */
 .lbl{font:var(--t-label);font-size:14px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);margin:0 0 8px;display:flex;align-items:center;gap:10px;min-height:24px}
