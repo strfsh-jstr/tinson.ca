@@ -53,7 +53,9 @@ a:hover{text-decoration-color:var(--red);text-decoration-thickness:2px}
 .mood-noir .brand,:root[data-theme=dark] .brand{visibility:hidden}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .brand{visibility:hidden}}
 .cls-1{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:var(--lw,12px)}
-.nav{justify-self:end;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0 24px;font:var(--t-name)}
+.brand{grid-column:2}
+.nav,.menu{grid-column:3;justify-self:end}
+.nav{display:flex;flex-wrap:nowrap;white-space:nowrap;justify-content:flex-end;gap:0 24px;font:var(--t-name)}
 .nav a{color:var(--ink);text-decoration:none;padding:12px 2px;display:inline-block}
 .nav a:hover,.nav a:focus-visible{color:var(--ink);text-decoration:underline;text-decoration-color:var(--red);text-decoration-thickness:2px;text-underline-offset:6px}
 
@@ -317,19 +319,21 @@ h1,h2{margin:0;font:var(--t-display)}
 :root{--t-display:500 36px/1.2 var(--sans)}
 .top .in{padding:6px 20px}
 }
-/* phones: one slim row, name on the left and a menu button on the right; the logo steps aside (the name already goes home).
-   The links fold into a panel under the header that the button opens (js/site.js gives the header .has-menu; without
-   the script the links stay in the row) */
+/* phones: a slim row; the logo steps aside (the name already goes home) */
 @media (max-width:600px){
-.top .in{grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:4px 16px}
+.top .in{gap:10px;padding:4px 16px}
 .brand{display:none}
 html{scroll-padding-top:64px}
-.has-menu .menu{display:grid}
-.has-menu .nav{display:none;position:absolute;justify-self:stretch;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;padding:4px 16px 12px;background:var(--bg);border-bottom:1px solid var(--rule)}
-.has-menu.open .nav{display:flex}
-.has-menu.open{border-bottom-color:var(--rule)}
-.has-menu .nav a{padding:12px 0}
 }
+/* the links never wrap: whenever they would not fit in one line beside the name and logo, js/site.js gives the header
+   .collapsed and they fold into a panel under the header that a menu button opens (without the script they stay in the row) */
+.collapsed .menu{display:grid}
+.collapsed .nav{display:none;position:absolute;justify-self:stretch;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;padding:4px 32px 12px;background:var(--bg);border-bottom:1px solid var(--rule)}
+@media (max-width:760px){.collapsed .nav{padding:4px 20px 12px}}
+@media (max-width:600px){.collapsed .nav{padding:4px 16px 12px}}
+.collapsed.open .nav{display:flex}
+.collapsed.open{border-bottom-color:var(--rule)}
+.collapsed .nav a{padding:12px 0}
 /* the menu button: three lines that turn into a cross while the menu is open */
 .menu{display:none;place-items:center;width:44px;height:44px;margin-right:-10px;padding:0;border:0;background:none;color:var(--ink);cursor:pointer}
 .menu span,.menu span::before,.menu span::after{display:block;width:22px;height:2px;background:currentColor;transition:transform .2s,background-color .2s}

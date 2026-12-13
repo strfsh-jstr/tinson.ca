@@ -283,23 +283,34 @@ const addLinkPreviews = (root = document) => {
     }).observe(footer);
   }
 
-  /* on phones the header's links fold into a menu that the button opens; it closes on a link, Escape,
-     a click elsewhere, or when the screen grows wide enough for the links again */
+  /* the header's links never wrap onto a second line: when they would not fit beside the name and logo, the header
+     gets .collapsed and they fold into a menu that the button opens. The menu closes on a link, Escape, a click
+     elsewhere, or when the links fit again */
+  const nav = header.querySelector(".nav");
+  const row = header.querySelector(".in");
   const menuButton = header.querySelector(".menu");
   const setMenu = (open) => {
     header.classList.toggle("open", open);
     menuButton.setAttribute("aria-expanded", open);
     menuButton.setAttribute("aria-label", open ? "Close menu" : "Menu");
   };
-  header.classList.add("has-menu");
+  const fitNav = () => {
+    header.classList.remove("collapsed"); // lay the links out in the row to measure them (nothing paints in between)
+    const column = parseFloat(getComputedStyle(row).gridTemplateColumns.split(" ").pop());
+    const fits = nav.scrollWidth <= column;
+    header.classList.toggle("collapsed", !fits);
+    if (fits) setMenu(false);
+  };
   menuButton.hidden = false;
+  fitNav();
+  addEventListener("resize", fitNav);
+  if (document.fonts) document.fonts.ready.then(fitNav);
   menuButton.addEventListener("click", () => setMenu(!header.classList.contains("open")));
-  header.querySelectorAll(".nav a").forEach((link) => link.addEventListener("click", () => setMenu(false)));
+  nav.querySelectorAll("a").forEach((link) => link.addEventListener("click", () => setMenu(false)));
   addEventListener("keydown", (e) => {
     if (e.key === "Escape" && header.classList.contains("open")) { setMenu(false); menuButton.focus(); }
   });
   document.addEventListener("click", (e) => { if (!header.contains(e.target)) setMenu(false); });
-  matchMedia("(max-width: 600px)").addEventListener("change", (e) => { if (!e.matches) setMenu(false); });
 
   /* "Contact" links scroll the contact row to the middle of the screen, then flash it */
   const flashContact = () => {
