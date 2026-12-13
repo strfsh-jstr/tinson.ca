@@ -283,6 +283,24 @@ const addLinkPreviews = (root = document) => {
     }).observe(footer);
   }
 
+  /* on phones the header's links fold into a menu that the button opens; it closes on a link, Escape,
+     a click elsewhere, or when the screen grows wide enough for the links again */
+  const menuButton = header.querySelector(".menu");
+  const setMenu = (open) => {
+    header.classList.toggle("open", open);
+    menuButton.setAttribute("aria-expanded", open);
+    menuButton.setAttribute("aria-label", open ? "Close menu" : "Menu");
+  };
+  header.classList.add("has-menu");
+  menuButton.hidden = false;
+  menuButton.addEventListener("click", () => setMenu(!header.classList.contains("open")));
+  header.querySelectorAll(".nav a").forEach((link) => link.addEventListener("click", () => setMenu(false)));
+  addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && header.classList.contains("open")) { setMenu(false); menuButton.focus(); }
+  });
+  document.addEventListener("click", (e) => { if (!header.contains(e.target)) setMenu(false); });
+  matchMedia("(max-width: 600px)").addEventListener("change", (e) => { if (!e.matches) setMenu(false); });
+
   /* "Contact" links scroll the contact row to the middle of the screen, then flash it */
   const flashContact = () => {
     if (!contactRow) return; // only the homepage has one

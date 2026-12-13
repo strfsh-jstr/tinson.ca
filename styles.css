@@ -34,7 +34,6 @@ a:hover{text-decoration-color:var(--red);text-decoration-thickness:2px}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .title{font-family:var(--sans);font-weight:500;letter-spacing:-.01em;text-wrap:balance}
 .mute{color:var(--mute)}
-.mute,.clk-z,.cap,.ph,.book-ph,.where,.proj .st,.paper blockquote p:last-child:not(:first-child){font-style:italic}
 /* section labels (EDUCATION, ROLES, FEATURED, ALL PROJECTS, TAGGED [topic]): the same height and the same 8px gap to the
    divider below everywhere, whether or not they hold a tag */
 .lbl{font:var(--t-label);font-size:14px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);margin:0 0 8px;display:flex;align-items:center;gap:10px;min-height:24px}
@@ -44,15 +43,15 @@ a:hover{text-decoration-color:var(--red);text-decoration-thickness:2px}
 .top{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid transparent;transition:border-color .25s,transform .3s ease}
 .top.away{transform:translateY(-105%)}
 .top.scrolled{border-bottom-color:var(--rule)}
-.top .in{max-width:1280px;margin:0 auto;padding:8px 32px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px}
-.nn{position:relative;justify-self:start;display:flex;align-items:center;gap:14px}
+.top .in{max-width:1280px;margin:0 auto;padding:8px 32px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px}
+.nn{position:relative;justify-self:start}
 .nn .pop{top:calc(100% + 18px);left:0;width:auto}
 .navname{font:var(--t-name);color:var(--ink);text-decoration:none}
 .brand{display:block;line-height:0;color:var(--blue)}
 .tlogo{color:var(--blue);display:block}
-/* the logo is drawn for paper: on dark pages and in dark mode it steps aside and the name moves up to the left edge */
-.mood-noir .brand,:root[data-theme=dark] .brand{display:none}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .brand{display:none}}
+/* the logo is drawn for paper: on dark pages and in dark mode it steps aside, keeping its place in the header */
+.mood-noir .brand,:root[data-theme=dark] .brand{visibility:hidden}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .brand{visibility:hidden}}
 .cls-1{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:var(--lw,12px)}
 .nav{justify-self:end;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0 24px;font:var(--t-name)}
 .nav a{color:var(--ink);text-decoration:none;padding:12px 2px;display:inline-block}
@@ -318,21 +317,29 @@ h1,h2{margin:0;font:var(--t-display)}
 :root{--t-display:500 36px/1.2 var(--sans)}
 .top .in{padding:6px 20px}
 }
-/* phones: one slim row, name on the left and links on the right; the logo steps aside (the name already goes home) */
+/* phones: one slim row, name on the left and a menu button on the right; the logo steps aside (the name already goes home).
+   The links fold into a panel under the header that the button opens (js/site.js gives the header .has-menu; without
+   the script the links stay in the row) */
 @media (max-width:600px){
-.top .in{grid-template-columns:auto minmax(0,1fr);gap:10px;padding:4px 16px}
+.top .in{grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:4px 16px}
 .brand{display:none}
-.navname{font-size:19px}
-.nav{flex-wrap:nowrap;gap:0 14px;font-size:17px;white-space:nowrap}
-.nav a{padding:12px 2px}
 html{scroll-padding-top:64px}
+.has-menu .menu{display:grid}
+.has-menu .nav{display:none;position:absolute;justify-self:stretch;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;padding:4px 16px 12px;background:var(--bg);border-bottom:1px solid var(--rule)}
+.has-menu.open .nav{display:flex}
+.has-menu.open{border-bottom-color:var(--rule)}
+.has-menu .nav a{padding:12px 0}
 }
-@media (max-width:370px){
-.top .in{padding:4px 12px}
-.navname{font-size:17px}
-.nav{gap:0 10px;font-size:15px}
-}
-@media (prefers-reduced-motion:reduce){.mapreset,.pop,.anchor,.fn,.e,.n,.n .sz,.links.ping .cta,.links.ping a{transition:none;animation:none}}
+/* the menu button: three lines that turn into a cross while the menu is open */
+.menu{display:none;place-items:center;width:44px;height:44px;margin-right:-10px;padding:0;border:0;background:none;color:var(--ink);cursor:pointer}
+.menu span,.menu span::before,.menu span::after{display:block;width:22px;height:2px;background:currentColor;transition:transform .2s,background-color .2s}
+.menu span{position:relative}
+.menu span::before,.menu span::after{content:"";position:absolute;left:0}
+.menu span::before{top:-7px}.menu span::after{top:7px}
+.open .menu span{background:transparent}
+.open .menu span::before{transform:translateY(7px) rotate(45deg)}
+.open .menu span::after{transform:translateY(-7px) rotate(-45deg)}
+@media (prefers-reduced-motion:reduce){.menu span,.menu span::before,.menu span::after,.mapreset,.pop,.anchor,.fn,.e,.n,.n .sz,.links.ping .cta,.links.ping a{transition:none;animation:none}}
 /* MOODY PAGES  a project with mood: noir in its front matter (the body gets .mood-noir): the same page as any
    project's, set after hours whatever the site's theme. Warm near-black from header to footer, candle cream for text,
    brass for links, burnt ochre for the header's name and links, ember for dates and tags, and faint film grain over everything. For photo projects whose
@@ -343,7 +350,7 @@ body.mood-noir{--bg:#0D0B09;--ink:#EDE5D6;--mute:#A0937F;--graphite:#5A5145;--ma
 .mood-noir .fin{border-top-color:var(--rule)}
 .mood-noir ::selection{color:#0D0B09;background:#D2A968}
 /* the header and footer links match the project's brass-coloured external link */
-.mood-noir .top .navname,.mood-noir .top .nav a,.mood-noir .top .nav a:hover,.mood-noir .top .nav a:focus-visible,
+.mood-noir .top .navname,.mood-noir .top .menu,.mood-noir .top .nav a,.mood-noir .top .nav a:hover,.mood-noir .top .nav a:focus-visible,
 .mood-noir .fnav a,.mood-noir .fnav a:hover,.mood-noir .fnav a:focus-visible{color:var(--blue)}
 
 /* a photo project's pictures (gallery: in the front matter, _layouts/project.html, _includes/plate.html): rows on a
@@ -375,3 +382,6 @@ body.mood-noir{--bg:#0D0B09;--ink:#EDE5D6;--mute:#A0937F;--graphite:#5A5145;--ma
 @media (max-width:1100px){.plates{padding:0 20px}}
 /* phones: the same grid, with narrower gutters */
 @media (max-width:600px){.plates{--gap:8px;margin-top:40px}}
+
+/* small grey text is italic. Last in the file because the rules above set it with the font shorthand, which resets the style */
+.mute,.clk-z,.cap,.ph,.book-ph,.where,.proj .st,.paper blockquote p:last-child:not(:first-child){font-style:italic}
