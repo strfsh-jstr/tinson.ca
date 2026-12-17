@@ -57,7 +57,7 @@
       {%- elsif def.quote -%}
         <figure class="pop quote" id="pop-{{ popout_key }}"><blockquote>“{{ def.quote | escape }}”</blockquote>{% if def.caption %}<figcaption class="cap">{{ def.caption | escape }}</figcaption>{% endif %}</figure>
       {%- elsif def.excerpt -%}
-        <figure class="pop excerpt" id="pop-{{ popout_key }}"><pre>{{ def.excerpt | escape }}</pre>{% if def.caption %}<figcaption class="cap">{{ def.caption | escape }}</figcaption>{% endif %}</figure>
+        <figure class="pop excerpt" id="pop-{{ popout_key }}"><pre><span>{{ def.excerpt | escape }}</span></pre>{% if def.caption %}<figcaption class="cap">{{ def.caption | escape }}</figcaption>{% endif %}</figure>
       {%- endif -%}
     {%- endfor -%}
   </aside>

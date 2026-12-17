@@ -6,7 +6,7 @@
    filtered list can be shared and the back button steps through filters.
    Clicking the highlighted tag clears the filter. The label above the list
    (<div id="plist-status">) reads ALL PROJECTS, or TAGGED and the topic as a tag
-   while filtered; clicking that tag clears the filter too. The label is always
+   while filtered (the word in a <span>, so styles.css can ink it); clicking that tag clears the filter too. The label is always
    there, so the list doesn't move when filtering.
    Uses setPopout() from site.js.
    ========================================================================== */
@@ -38,7 +38,7 @@
       });
       if (status) {
         status.innerHTML = topic
-          ? `${shown ? "Tagged" : "Nothing tagged"}` +
+          ? `<span>${shown ? "Tagged" : "Nothing tagged"}</span>` +
             `<ul class="tags"><li><a class="on" href="/projects.html" aria-current="true" aria-label="${escapeHtml(topic)}: show all projects">${escapeHtml(topic)}</a></li></ul>`
           : statusNormally;
       }

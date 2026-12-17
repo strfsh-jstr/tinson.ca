@@ -19,11 +19,27 @@ body{margin:0;background:var(--bg);color:var(--ink);font:var(--t-body);overflow-
 /* INKED PAGE  in every mode the page's words and the logo go through the #ink filter in
    _layouts/default.html, so their ink bleeds and fades unevenly; only the outermost text element is filtered, so nested
    text isn't inked twice; text the scripts build (footnotes, the clock, the projects status line) is listed here
-   too. Buttons, tags, the map, the selection gauge and the photo viewer's arrows get #ink-edge: the same edges and bleed, without the fading.
+   too. A label that holds a tag (TAGGED [topic]) isn't filtered itself, so its words sit in a <span> that is.
+   Buttons (the menu and map-reset buttons too), tags, the map, the selection gauge and the photo viewer's arrows get #ink-edge: the same edges and bleed, without the fading.
    A faint grain lies over every page like the tooth of a sheet */
 :root{--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E")}
-:is(h1,h2,h3,h4,p,li,blockquote,dd,figcaption,.when,.what,.where,.st,.navname,.nav a,.fnav a,.links a,.lk > a,.sechead > a,.more .main a,.tlogo,.note,.clk,.lbl):not(:is(li,blockquote,dd) *,.tags li,.cta,:has(.tags,.cta)){filter:url(#ink)}
-:is(.cta,.tags a,#g,.selection-measure,.lightbox button){filter:url(#ink-edge)}
+:is(h1,h2,h3,h4,p,li,blockquote,dd,th,td,figcaption,.when,.what,.where,.st,.navname,.nav a,.fnav a,.links a,.lk > a,.sechead > a,.more .main a,.tlogo,.note > span,.clk,.lbl,.lbl > span,.excerpt pre > span):not(:is(li,blockquote,dd,th,td) *,.tags li,.cta,:has(.tags,.cta)){filter:url(#ink)}
+:is(.cta,.tags a,#g,.selection-measure,.lightbox button,.menu,.mapreset){filter:url(#ink-edge)}
+/* RULES  the dividers are inked too, with #ink-edge. A filtered border would take the text it encloses with it, so each
+   rule is a pseudo-element of its own: a 7px strip with the 1px line through its middle (so the filter has room to bleed),
+   laid over a transparent border that keeps the rule's place. --rc is a rule's colour where it isn't --rule */
+:is(.entry,.shelf .book,.proj,.more .main,.paper,.more-on,.fin){position:relative}
+:is(.entry,.shelf .book,.proj,.more .main,.paper,.more-on,.fin)::before,:is(.entry,.shelf .book):last-child::after,.top::after,.collapsed .nav::after{content:"";position:absolute;left:0;right:0;top:-4px;height:7px;pointer-events:none;background:linear-gradient(var(--rc,var(--rule)) 0 0) center/100% 1px no-repeat;filter:url(#ink-edge)}
+:is(.entry,.shelf .book):last-child::after,.top::after,.collapsed .nav::after{top:auto;bottom:-4px}
+/* the header's rule shows once the page scrolls under it, or while the menu is open */
+.top::after{opacity:0;transition:opacity .25s}
+.top.scrolled::after,.collapsed.open::after{opacity:1}
+/* OUTLINES  the same for the outlines of pop-out cards (on the map, and every pop-out on narrow screens), excerpts and
+   framed pictures (a link preview, or an image with framed: true): a pseudo-element on the border's place. A picture
+   sits in a <span class="frame"> whose 1px padding the outline is drawn on */
+.frame{position:relative;display:block;line-height:0;padding:1px}
+:is(.pop.below,.pop.excerpt pre)::after,.frame::after{content:"";position:absolute;inset:-1px;border:1px solid var(--rule);pointer-events:none;filter:url(#ink-edge)}
+.frame::after{inset:0}
 /* the grain glows faintly on dark pages and sinks in like ink on paper */
 body::after{content:"";position:fixed;inset:0;z-index:40;pointer-events:none;opacity:.05;mix-blend-mode:overlay;background-image:var(--grain)}
 :root[data-theme=light] body:not(.mood-noir)::after{opacity:.09;mix-blend-mode:multiply}
@@ -40,15 +56,19 @@ a:hover{text-decoration-color:var(--red);text-decoration-thickness:2px}
 .lbl .tags a{text-transform:none;letter-spacing:normal}
 
 /* header */
-.top{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid transparent;transition:border-color .25s,transform .3s ease}
+.top{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid transparent;transition:transform .3s ease}
 .top.away{transform:translateY(-105%)}
-.top.scrolled{border-bottom-color:var(--rule)}
-.top .in{max-width:1280px;margin:0 auto;padding:8px 32px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px}
+/* the header scales smoothly instead of stepping at breakpoints: its side padding runs from 16px on a 600px screen to 32px
+   at 1000px, and the logo from 44px at 600px to 58px at 800px, so the row is the same height (the menu button's 44px plus
+   padding) on phones and nothing jumps. The name never wraps: its column keeps it whole */
+.top{--pad-x:clamp(16px,4vw - 8px,32px)}
+.top .in{max-width:1280px;margin:0 auto;padding:clamp(4px,1vw - 2px,8px) var(--pad-x);display:grid;grid-template-columns:minmax(max-content,1fr) auto minmax(0,1fr);align-items:center;gap:12px}
 .nn{position:relative;justify-self:start}
 .nn .pop{top:calc(100% + 18px);left:0;width:auto}
-.navname{font:var(--t-name);color:var(--ink);text-decoration:none}
+.navname{font:var(--t-name);color:var(--ink);text-decoration:none;white-space:nowrap}
 .brand{display:block;line-height:0;color:var(--blue)}
-.tlogo{color:var(--blue);display:block}
+.nologo .brand{display:none}
+.tlogo{color:var(--blue);display:block;width:clamp(44px,7vw + 2px,58px);height:auto}
 /* the logo is drawn for paper: on dark pages and in dark mode it steps aside, keeping its place in the header */
 .mood-noir .brand,:root[data-theme=dark] .brand{visibility:hidden}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .brand{visibility:hidden}}
@@ -69,16 +89,10 @@ a:hover{text-decoration-color:var(--red);text-decoration-thickness:2px}
 .pop.on{opacity:1;transform:none}
 /* pop-outs in the left margin slide in from the right; pop-outs opened from the map sit under the node as a card */
 .pop.lside{transform:translateX(10px)}
-.pop.below{z-index:25;transform:translateY(-6px);background:var(--card);padding:10px;border:1px solid var(--rule);box-shadow:0 10px 28px -14px rgba(0,0,0,.45)}
+.pop.below{z-index:25;transform:translateY(-6px);background:var(--card);padding:10px;border:1px solid transparent;box-shadow:0 10px 28px -14px rgba(0,0,0,.45)}
 .pop.lside.on,.pop.below.on{transform:none}
-/* exterior-link previews: monochrome film still, with faint texture over the image only */
-.film-frame{position:relative;display:block;line-height:0;overflow:hidden}
-.film-preview .film-frame img{filter:grayscale(1) contrast(1.12) brightness(.92) sepia(.08)}
-.film-preview .film-frame::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;opacity:.18;
-background:
-repeating-radial-gradient(circle at 20% 30%,rgba(255,255,255,.22) 0 .35px,rgba(0,0,0,.12) .7px 1.2px,transparent 1.6px 3px),
-linear-gradient(115deg,rgba(255,255,255,.06),rgba(0,0,0,.12));
-mix-blend-mode:soft-light}
+/* RISO  link previews and book covers are printed as black-and-white riso: the #riso filter in _layouts/default.html */
+.riso img,.book-cover img,.reading-cover img{filter:url(#riso)}
 /* the Edinburgh clock pop-out: a large time in the name's type, with zone, day and the gap to the visitor's time underneath */
 .pop.clock{width:auto;white-space:nowrap}
 .clk{font:var(--t-name);line-height:1;color:var(--ink)}
@@ -91,7 +105,8 @@ mix-blend-mode:soft-light}
 .note{font:var(--t-caption)}
 /* pop-outs from project summaries: a quotation, and a passage shown as typed text */
 .pop.quote blockquote{margin:0;font:var(--t-small);color:var(--ink)}
-.pop.excerpt pre{margin:0;padding:10px;white-space:pre-wrap;font:var(--t-caption);color:var(--ink);background:var(--card);border:1px solid var(--rule)}
+.pop.excerpt pre{position:relative;margin:0;padding:10px;white-space:pre-wrap;font:var(--t-caption);color:var(--ink);background:var(--card);border:1px solid transparent}
+.pop.excerpt pre > span{display:block}
 .note b,.fn{font:var(--t-label);line-height:1;color:var(--red)}
 .note b{margin-right:6px}
 .cap{margin-top:8px;font:var(--t-caption);color:var(--mute)}
@@ -190,8 +205,8 @@ a[href^="http"]:not(.n):hover,a[href^="http"]:not(.n):focus-visible,a[href^="htt
 .reading-cover img{box-shadow:0 8px 20px -12px rgba(0,0,0,.5)}
 /* the bookshelf page (bookshelf.html): each book a row like an experience entry, the cover where the years would be.
    Under the cover, a card with the title shows while it loads, and if it has none */
-.shelf .book{display:grid;grid-template-columns:84px minmax(0,1fr);column-gap:24px;padding:20px 0;border-top:1px solid var(--rule)}
-.shelf .book:last-child{border-bottom:1px solid var(--rule)}
+.shelf .book{display:grid;grid-template-columns:84px minmax(0,1fr);column-gap:24px;padding:20px 0;border-top:1px solid transparent}
+.shelf .book:last-child{border-bottom:1px solid transparent}
 .book-cover{position:relative;width:84px;aspect-ratio:2/3;background:var(--kraft);overflow:hidden}
 .book-ph{position:absolute;inset:0;padding:8px;font:var(--t-caption);font-size:11px;line-height:1.3;color:var(--mute);overflow:hidden}
 .book-cover img{position:relative;display:block;width:100%;height:100%;object-fit:cover;box-shadow:0 8px 20px -12px rgba(0,0,0,.5)}
@@ -213,20 +228,26 @@ h1,h2{margin:0;font:var(--t-display)}
 .crumbs li + li::before{content:"›" / "";margin-right:8px;color:var(--mute)}
 /* heading rows: the heading on the left, a link on the right (CV, All projects, ← Home, ← All projects) on the heading's
    first line, however long the heading runs */
-.sechead{display:flex;align-items:baseline;justify-content:space-between;gap:24px;margin-bottom:18px}
+/* a section heading and its link (Experience and CV): side by side while both fit, the link under the heading once they would touch */
+.sechead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 24px;margin-bottom:18px}
 .sechead > :first-child{flex:1 1 auto}
 .sechead > a{flex:none;white-space:nowrap;font:var(--t-small);font-weight:500}
-.entry{display:grid;grid-template-columns:78px minmax(0,1fr);column-gap:20px;padding:14px 0;border-top:1px solid var(--rule)}
-.entry:last-child{border-bottom:1px solid var(--rule)}
+/* an entry: its dates in a 78px column beside the title, or above the title when the dates are wider than that column or
+   the title would be left narrower than 16rem */
+.entry{display:flex;flex-wrap:wrap;gap:2px 20px;padding:14px 0;border-top:1px solid transparent}
+.entry > .when{flex:none;min-width:78px}
+.entry > div{flex:1 1 max(100% - 99px,16rem);min-width:0}
+.entry:last-child{border-bottom:1px solid transparent}
 .when{font:var(--t-label);color:var(--red);padding-top:6px;white-space:nowrap}
 .what{font:var(--t-title)}
 .what a{color:var(--ink);text-decoration-color:color-mix(in srgb,var(--mute) 45%,transparent)}
 .what a:hover,.what a:focus-visible{text-decoration-color:var(--red)}
 .where{font:var(--t-label);color:var(--mute);margin-top:2px}
 .group{margin-top:28px}
-.proj{padding-top:20px;border-top:1px solid var(--rule)}
+.proj{padding-top:20px;border-top:1px solid transparent}
 /* on a project's own page the entry follows its title (and image) with no rule: the date or byline line belongs with the title */
 .project-page .proj{padding-top:0;border-top:0}
+.project-page .proj::before{content:none}
 /* project rows sit 30px apart; the first one shown in a list starts right under its label, like the first experience entry */
 .proj-row{padding-top:30px}
 #plist > .proj-row:nth-child(1 of :not([hidden])),.proj-row.project-page{padding-top:0}
@@ -236,20 +257,20 @@ h1,h2{margin:0;font:var(--t-display)}
 .project-figure img{display:block;margin:0 auto;width:auto;height:auto;max-width:100%;max-height:var(--figure-max-height)}
 .project-figure img.framed{background:#fff;border:1px solid var(--rule)}
 /* "See all projects" after the homepage list */
-.more .main{margin-top:30px;padding-top:20px;border-top:1px solid var(--rule);font:var(--t-small);font-weight:500}
+.more .main{margin-top:30px;padding-top:20px;border-top:1px solid transparent;font:var(--t-small);font-weight:500}
 .proj .st{font:var(--t-label);color:var(--mute)}
-.proj .st b{color:var(--red);font-weight:inherit}
+.proj .st b{color:var(--red);font-weight:inherit;font-style:normal}
 .proj h3{margin:6px 0 0;font:var(--t-title);text-wrap:balance}
 .pt{color:var(--ink);transition:background-color .18s}
 .proj p{margin:10px 0 0}
 .proj .lk{margin-top:10px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;font:var(--t-small);font-weight:500}
 /* a paper's full text on its project's page (from _papers/): set off from the links by a rule, then sections whose
    headings step down from the page's (section, subsection, sub-subsection). The byline above the links says who wrote it */
-.paper{margin-top:20px;border-top:1px solid var(--rule)}
+.paper{margin-top:20px;border-top:1px solid transparent}
 .paper > :first-child{margin-top:28px}
 /* on a paper's page, the files sit in the byline (links in the usual link style), and the tags close the page */
 .proj .st.byline a{font:inherit}
-.more-on{margin-top:40px;padding-top:20px;border-top:1px solid var(--rule)}
+.more-on{margin-top:40px;padding-top:20px;border-top:1px solid transparent}
 .paper h2{margin:40px 0 0;font:var(--t-title);font-size:24px;text-wrap:balance}
 .paper h3{margin:28px 0 0;font:var(--t-title);text-wrap:balance}
 .paper h4{margin:22px 0 0;font:var(--t-body);font-weight:600}
@@ -273,7 +294,7 @@ h1,h2{margin:0;font:var(--t-display)}
 .paper a.footnote{font:var(--t-label);color:var(--red)}
 .paper .footnotes{margin-top:40px;font:var(--t-small)}
 .paper .footnotes hr,.paper hr.fnsep{display:none}
-.paper .footnotes::before{content:"";display:block;width:80px;border-top:1px solid var(--rule);margin-bottom:12px}
+.paper .footnotes::before{content:"";display:block;width:80px;height:7px;margin:-3px 0 9px;background:linear-gradient(var(--rule) 0 0) center/100% 1px no-repeat;filter:url(#ink-edge)}
 .paper .footnotes ol{padding-left:24px}
 /* tables scroll sideways on narrow screens instead of squeezing */
 .paper .table-wrap{overflow-x:auto;margin-top:16px}
@@ -290,7 +311,7 @@ h1,h2{margin:0;font:var(--t-display)}
 .tags a:not(.on):hover::before,.tags a:not(.on):focus-visible::before{opacity:1}
 .tags a.on{background:var(--red);border-color:var(--red);color:var(--bg)}
 .foot{padding:112px 32px 56px}
-.fin{max-width:1104px;margin:0 auto;border-top:1px solid var(--ink);padding-top:32px;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-items:center;gap:24px}
+.fin{--rc:var(--ink);max-width:1104px;margin:0 auto;border-top:1px solid transparent;padding-top:32px;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-items:center;gap:24px}
 .fcol{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 22px;font:var(--t-small);font-weight:500}
 .fcol a{padding:10px 0}
 .fcol .cta{padding:0 16px;min-height:40px;align-self:center}
@@ -303,13 +324,13 @@ h1,h2{margin:0;font:var(--t-display)}
 .fnav{justify-content:center;flex-wrap:nowrap;white-space:nowrap}
 }
 @media (max-width:1100px){
-.row{grid-template-columns:minmax(0,1fr);padding:0 20px}
-.mapreset{left:-10px}
+.row{grid-template-columns:minmax(0,1fr);padding-inline:20px}
 .main,.side{grid-column:1}
 .main{width:100%;max-width:640px;margin-inline:auto}
 .row{position:relative}
 .side{position:static}
-.pop{position:absolute;width:auto;max-width:min(300px,calc(100vw - 32px));transform:none;margin:0;display:none;z-index:25;background:var(--card);padding:10px;border:1px solid var(--rule);box-shadow:0 10px 28px -14px rgba(0,0,0,.45)}
+.pop{position:absolute;width:auto;max-width:min(300px,calc(100vw - 32px));transform:none;margin:0;display:none;z-index:25;background:var(--card);padding:10px;border:1px solid transparent;box-shadow:0 10px 28px -14px rgba(0,0,0,.45)}
+.pop::after{content:"";position:absolute;inset:-1px;border:1px solid var(--rule);pointer-events:none;filter:url(#ink-edge)}
 .pop.on{display:block;transform:none}
 .mapbox{padding:0 20px}
 }
@@ -317,33 +338,27 @@ h1,h2{margin:0;font:var(--t-display)}
 /* on touch screens a swipe across the map scrolls the page; dragging a node still moves it */
 #g{touch-action:pan-y}
 :root{--t-display:500 36px/1.2 var(--sans)}
-.top .in{padding:6px 20px}
 }
-/* phones: a slim row; the logo steps aside (the name already goes home) */
+/* phones: a slim row, with the logo at its smallest */
 @media (max-width:600px){
-.top .in{gap:10px;padding:4px 16px}
-.brand{display:none}
 html{scroll-padding-top:64px}
 }
 /* the links never wrap: whenever they would not fit in one line beside the name and logo, js/site.js gives the header
    .collapsed and they fold into a panel under the header that a menu button opens (without the script they stay in the row) */
 .collapsed .menu{display:grid}
-.collapsed .nav{display:none;position:absolute;justify-self:stretch;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;padding:4px 32px 12px;background:var(--bg);border-bottom:1px solid var(--rule)}
-@media (max-width:760px){.collapsed .nav{padding:4px 20px 12px}}
-@media (max-width:600px){.collapsed .nav{padding:4px 16px 12px}}
+.collapsed .nav{display:none;position:absolute;justify-self:stretch;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;padding:4px var(--pad-x) 12px;background:var(--bg);border-bottom:1px solid transparent}
 .collapsed.open .nav{display:flex}
-.collapsed.open{border-bottom-color:var(--rule)}
 .collapsed .nav a{padding:12px 0}
-/* the menu button: three lines that turn into a cross while the menu is open */
+/* the menu button: three lines that become a cross while the menu is open, at once (no animation) */
 .menu{display:none;place-items:center;width:44px;height:44px;margin-right:-10px;padding:0;border:0;background:none;color:var(--ink);cursor:pointer}
-.menu span,.menu span::before,.menu span::after{display:block;width:22px;height:2px;background:currentColor;transition:transform .2s,background-color .2s}
+.menu span,.menu span::before,.menu span::after{display:block;width:22px;height:2px;background:currentColor}
 .menu span{position:relative}
 .menu span::before,.menu span::after{content:"";position:absolute;left:0}
 .menu span::before{top:-7px}.menu span::after{top:7px}
 .open .menu span{background:transparent}
 .open .menu span::before{transform:translateY(7px) rotate(45deg)}
 .open .menu span::after{transform:translateY(-7px) rotate(-45deg)}
-@media (prefers-reduced-motion:reduce){.menu span,.menu span::before,.menu span::after,.mapreset,.pop,.anchor,.fn,.e,.n,.n .sz,.links.ping .cta,.links.ping a{transition:none;animation:none}}
+@media (prefers-reduced-motion:reduce){.mapreset,.pop,.anchor,.fn,.e,.n,.n .sz,.links.ping .cta,.links.ping a{transition:none;animation:none}}
 /* MOODY PAGES  a project with mood: noir in its front matter (the body gets .mood-noir): the same page as any
    project's, set after hours whatever the site's theme. Warm near-black from header to footer, candle cream for text,
    brass for links, burnt ochre for the header's name and links, ember for dates and tags, and faint film grain over everything. For photo projects whose
@@ -351,7 +366,7 @@ html{scroll-padding-top:64px}
 :root:has(body.mood-noir){color-scheme:dark}
 body.mood-noir{--bg:#0D0B09;--ink:#EDE5D6;--mute:#A0937F;--graphite:#5A5145;--map-line:#D2A968;
 --rule:var(--card);--card:#17140F;--kraft:#2B261F;--blue:#D2A968;--red:#E35D4F;--wash:#2A1A14;--onblue:#0D0B09}
-.mood-noir .fin{border-top-color:var(--rule)}
+.mood-noir .fin{--rc:var(--rule)}
 .mood-noir ::selection{color:#0D0B09;background:#D2A968}
 /* the header and footer links match the project's brass-coloured external link */
 .mood-noir .top .navname,.mood-noir .top .menu,.mood-noir .top .nav a,.mood-noir .top .nav a:hover,.mood-noir .top .nav a:focus-visible,

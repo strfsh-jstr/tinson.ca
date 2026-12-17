@@ -21,9 +21,9 @@ const prefersReducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)"
 /** The HTML for an image pop-out (an `image` from _data/ or _projects/), with id "pop-<key>". */
 const imagePopoutHtml = (key, image, style = "") => {
   const width = image.width || 240;
-  const frame = image.framed ? ";background:#fff;border:1px solid var(--rule)" : "";
+  const img = `<img src="${escapeHtml(/^(\/|[a-z]+:)/.test(image.src) ? image.src : "/" + image.src)}" alt="${escapeHtml(image.alt)}" style="display:block;width:${width}px;height:auto${image.framed ? ";background:#fff" : ""}">`;
   return `<figure class="pop" id="pop-${escapeHtml(key)}"${style ? ` style="${style}"` : ""}>` +
-    `<img src="${escapeHtml(/^(\/|[a-z]+:)/.test(image.src) ? image.src : "/" + image.src)}" alt="${escapeHtml(image.alt)}" style="display:block;width:${width}px;height:auto${frame}">` +
+    (image.framed ? `<span class="frame">${img}</span>` : img) +
     `<figcaption class="cap">${escapeHtml(image.caption)}</figcaption></figure>`;
 };
 
@@ -164,7 +164,7 @@ const footnotesToPopouts = () => {
         const note = document.createElement("div");
         note.className = "note pop";
         note.id = "pop-" + key;
-        note.innerHTML = `<b>${escapeHtml(n)}</b>` + [...item.children].map((child) => child.innerHTML).join(" ");
+        note.innerHTML = `<span><b>${escapeHtml(n)}</b>` + [...item.children].map((child) => child.innerHTML).join(" ") + "</span>"; // the span is inked (styles.css)
         note.querySelectorAll('a[href^="http"]').forEach((a) => { a.target = "_blank"; a.rel = "noopener"; });
         side.append(note);
       }
@@ -206,10 +206,9 @@ const addLinkPreviews = (root = document) => {
     if (document.getElementById("pop-" + key)) return; // one pop-out per address, shared by its links
 
     const figure = document.createElement("figure");
-    const previewUrl = new URL(preview.href, location.origin);
-    figure.className = previewUrl.origin !== location.origin ? "pop film-preview" : "pop";
+    figure.className = "pop riso";
     figure.id = "pop-" + key;
-    figure.innerHTML = `<span class="film-frame"><img src="/media/previews/${preview.file}.jpg" width="240" alt="Preview of ${escapeHtml(preview.caption)}" style="display:block;width:240px;height:auto;border:1px solid var(--rule)"></span><figcaption class="cap">${escapeHtml(preview.caption)}</figcaption>`;
+    figure.innerHTML = `<span class="frame"><img src="/media/previews/${preview.file}.jpg" width="240" alt="Preview of ${escapeHtml(preview.caption)}" style="display:block;width:240px;height:auto"></span><figcaption class="cap">${escapeHtml(preview.caption)}</figcaption>`;
     document.body.appendChild(figure);
   });
 };
@@ -297,9 +296,15 @@ const addLinkPreviews = (root = document) => {
   const fitNav = () => {
     header.classList.remove("collapsed"); // lay the links out in the row to measure them (nothing paints in between)
     const column = parseFloat(getComputedStyle(row).gridTemplateColumns.split(" ").pop());
-    const fits = nav.scrollWidth <= column;
+    const fits = nav.scrollWidth + 24 <= column; // with some room between the links and the logo
     header.classList.toggle("collapsed", !fits);
     if (fits) setMenu(false);
+    /* the logo steps aside when it would touch the name or the menu button */
+    header.classList.remove("nologo");
+    const logo = header.querySelector(".brand").getBoundingClientRect();
+    const left = header.querySelector(".navname").getBoundingClientRect();
+    const right = (fits ? nav : menuButton).getBoundingClientRect();
+    header.classList.toggle("nologo", logo.left < left.right + 8 || logo.right > right.left - 8);
   };
   menuButton.hidden = false;
   fitNav();
