@@ -34,6 +34,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter+Tight:wght@500&display=swap">
 <link rel="stylesheet" href="{{ "/styles.css" | relative_url }}?v={{ site.time | date: '%s' }}">
+<!-- without the script the menu button can't open, so the header's links stay in the row -->
+<noscript><style>.top .menu{display:none!important}.top .nav{display:flex!important;position:static;flex-direction:row;padding:0;background:none}.top .nav::after{content:none}</style></noscript>
 {%- comment -%} the pink debug grid (debug/, not in git): on the local server only, and only if its files are there {%- endcomment %}
 {%- if jekyll.environment == "development" %}
 <link rel="stylesheet" href="{{ "/debug/grid.css" | relative_url }}">
@@ -86,7 +88,7 @@
     {%- else -%}
     <a class="brand" href="{{ "/" | relative_url }}" aria-label="Tinson Chen, home"><img src="{{ "/media/site/logo.svg" | relative_url }}" class="tlogo" width="58" height="58" alt="" aria-hidden="true"></a>
     {%- endif %}
-    <button class="menu" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Menu" hidden><span></span></button>
+    <button class="menu" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Menu"><span></span></button>
     <nav class="nav" id="primary-nav" aria-label="Primary">{% include nav.html home=home %}</nav>
   </div>
 </header>

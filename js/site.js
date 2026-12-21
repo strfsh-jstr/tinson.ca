@@ -51,7 +51,7 @@ const imagePopoutHtml = (key, image, style = "") => {
    line under it. On narrow screens a picture shrinks to fit the window.
    --------------------------------------------------------------------------- */
 
-const narrowScreen = matchMedia("(max-width:1100px)");
+const narrowScreen = matchMedia("(max-width:68.75em)");
 const popoutGap = () => cssPx("--gap") || 56; // space between the reading column and a margin pop-out
 const EDGE = 12;       // minimum distance from the window edge
 const MIN_MARGIN_IMAGE = 200; // a wide image shrinks to fit the margin, but no smaller than this (then it opens below instead)
@@ -309,34 +309,17 @@ const addLinkPreviews = (root = document) => {
     }).observe(footer);
   }
 
-  /* the header's links never wrap onto a second line: when they would not fit beside the name and logo, the header
-     gets .collapsed and they fold into a menu that the button opens. The menu closes on a link, Escape, a click
-     elsewhere, or when the links fit again */
+  /* the header's links never wrap onto a second line: on narrow screens styles.css folds them into a menu that the
+     button opens (a breakpoint, not a measurement, so nothing moves as the page loads). The menu closes on a link,
+     Escape, a click elsewhere, or when the window widens past the breakpoint */
   const nav = header.querySelector(".nav");
-  const row = header.querySelector(".in");
   const menuButton = header.querySelector(".menu");
   const setMenu = (open) => {
     header.classList.toggle("open", open);
     menuButton.setAttribute("aria-expanded", open);
     menuButton.setAttribute("aria-label", open ? "Close menu" : "Menu");
   };
-  const fitNav = () => {
-    header.classList.remove("collapsed"); // lay the links out in the row to measure them (nothing paints in between)
-    const column = parseFloat(getComputedStyle(row).gridTemplateColumns.split(" ").pop());
-    const fits = nav.scrollWidth + 24 <= column; // with some room between the links and the logo
-    header.classList.toggle("collapsed", !fits);
-    if (fits) setMenu(false);
-    /* the logo steps aside when it would touch the name or the menu button */
-    header.classList.remove("nologo");
-    const logo = header.querySelector(".brand").getBoundingClientRect();
-    const left = header.querySelector(".navname").getBoundingClientRect();
-    const right = (fits ? nav : menuButton).getBoundingClientRect();
-    header.classList.toggle("nologo", logo.left < left.right + 8 || logo.right > right.left - 8);
-  };
-  menuButton.hidden = false;
-  fitNav();
-  addEventListener("resize", fitNav);
-  if (document.fonts) document.fonts.ready.then(fitNav);
+  matchMedia("(max-width:60em)").addEventListener("change", (e) => { if (!e.matches) setMenu(false); });
   menuButton.addEventListener("click", () => setMenu(!header.classList.contains("open")));
   nav.querySelectorAll("a").forEach((link) => link.addEventListener("click", () => setMenu(false)));
   addEventListener("keydown", (e) => {
