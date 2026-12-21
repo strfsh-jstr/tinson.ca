@@ -8,3 +8,6 @@ vendor/
 
 # Obsidian editor settings
 .obsidian/
+
+# the pink debug grid: loaded on the local Jekyll server only, kept out of git
+debug/

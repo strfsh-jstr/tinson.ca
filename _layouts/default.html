@@ -34,6 +34,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter+Tight:wght@500&display=swap">
 <link rel="stylesheet" href="{{ "/styles.css" | relative_url }}?v={{ site.time | date: '%s' }}">
+{%- comment -%} the pink debug grid (debug/, not in git): on the local server only, and only if its files are there {%- endcomment %}
+{%- if jekyll.environment == "development" %}
+<link rel="stylesheet" href="{{ "/debug/grid.css" | relative_url }}">
+<script src="{{ "/debug/grid.js" | relative_url }}" defer></script>
+{%- endif %}
 </head>
 {%- comment -%} a page with mood: noir is set dark whatever the theme (styles.css, "moody pages") {%- endcomment %}
 <body{% if page.mood %} class="mood-{{ page.mood | escape }}"{% endif %}>

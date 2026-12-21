@@ -1,7 +1,7 @@
 /* ============================================================================
    SITE-WIDE SCRIPT
    Shared helpers, pop-outs, link previews, the Edinburgh clock, the header and
-   the contact link.
+   the contact link, and the layout grid.
 
    Load order: js/site-data.js (written by Jekyll from _data/ and _projects/) -> js/site.js -> the page's own scripts
    The later files use the shared helpers defined at the top of this file.
@@ -17,6 +17,17 @@ const escapeHtml = (text) =>
   String(text).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 const prefersReducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/** A length from the root's CSS custom properties in px (--u, the grid unit; --gap, column to margin). */
+const cssPx = (name) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name)) || 0;
+const gridUnit = () => {
+  const probe = document.createElement("div");
+  probe.style.cssText = "position:absolute;visibility:hidden;height:var(--u)";
+  document.body.append(probe);
+  const u = probe.offsetHeight || 28;
+  probe.remove();
+  return u;
+};
 
 /** The HTML for an image pop-out (an `image` from _data/ or _projects/), with id "pop-<key>". */
 const imagePopoutHtml = (key, image, style = "") => {
@@ -36,11 +47,12 @@ const imagePopoutHtml = (key, image, style = "") => {
    - from the reading column (wide screens): into the nearer margin, level with the link
    - from the map, or on narrow screens: as a card just under the trigger
    - anything else (the header name): wherever its CSS puts it
-   It never runs into the footer.
+   It never runs into the footer. Its top snaps to the grid: level with the top of the trigger's line, or on the grid
+   line under it. On narrow screens a picture shrinks to fit the window.
    --------------------------------------------------------------------------- */
 
 const narrowScreen = matchMedia("(max-width:1100px)");
-const POPOUT_GAP = 48; // space between the reading column and a margin pop-out
+const popoutGap = () => cssPx("--gap") || 56; // space between the reading column and a margin pop-out
 const EDGE = 12;       // minimum distance from the window edge
 const MIN_MARGIN_IMAGE = 200; // a wide image shrinks to fit the margin, but no smaller than this (then it opens below instead)
 
@@ -53,12 +65,24 @@ const positionPopout = (popout, trigger) => {
 
   const parentBox = (popout.offsetParent || document.body).getBoundingClientRect();
   const triggerBox = trigger.getBoundingClientRect();
+  const u = gridUnit();
+  const POPOUT_GAP = popoutGap();
+  /* page y to the parent's top, snapped to the grid (the body starts at the top of the page) */
+  const bodyTop = document.body.getBoundingClientRect().top;
+  const snapTop = (y, round) => round((y - bodyTop) / u) * u + bodyTop - parentBox.top;
 
   const placeUnder = () => {
     popout.classList.add("below");
+    const img = popout.querySelector("img");
+    if (img) {
+      if (img.dataset.fullWidth === undefined) img.dataset.fullWidth = img.style.width;
+      img.style.width = img.dataset.fullWidth;
+      const room = innerWidth - 2 * EDGE;
+      if (popout.offsetWidth > room) img.style.width = Math.floor(img.offsetWidth - (popout.offsetWidth - room)) + "px";
+    }
     const width = popout.offsetWidth;
     const left = Math.max(EDGE, Math.min(innerWidth - width - EDGE, triggerBox.left + triggerBox.width / 2 - width / 2));
-    popout.style.top = triggerBox.bottom - parentBox.top + 8 + "px";
+    popout.style.top = snapTop(triggerBox.bottom, Math.ceil) + "px";
     popout.style.left = left - parentBox.left + "px";
   };
 
@@ -82,7 +106,7 @@ const positionPopout = (popout, trigger) => {
     const left = toLeft ? columnBox.left - POPOUT_GAP - width : columnBox.right + POPOUT_GAP;
     if (left < EDGE || left + width > innerWidth - EDGE) return placeUnder();
     popout.classList.toggle("lside", toLeft);
-    popout.style.top = triggerBox.top - parentBox.top + "px";
+    popout.style.top = snapTop(triggerBox.top, Math.floor) + "px";
     popout.style.left = left - parentBox.left + "px";
     return;
   }
@@ -94,17 +118,20 @@ const positionPopout = (popout, trigger) => {
 /** Position a pop-out, then keep it clear of the footer: above its trigger if it was under it, otherwise lifted. */
 const placePopout = (popout, trigger) => {
   positionPopout(popout, trigger);
-  const footerTop = document.getElementById("foot").getBoundingClientRect().top;
+  /* the footer's rule, not the space above it: a pop-out may reach into that space, so it stays level with its trigger */
+  const footer = document.querySelector("#foot .fin") || document.getElementById("foot");
+  const footerTop = footer.getBoundingClientRect().top;
   const box = popout.getBoundingClientRect();
   const overlap = box.bottom - (footerTop - EDGE);
   if (overlap <= 0) return;
 
   const top = parseFloat(getComputedStyle(popout).top);
+  const u = gridUnit();
   if (popout.classList.contains("below")) {
     const triggerBox = trigger.getBoundingClientRect();
-    popout.style.top = top - (box.top - (triggerBox.top - 8 - box.height)) + "px";
+    popout.style.top = top - Math.ceil((box.top - (triggerBox.top - 8 - box.height)) / u) * u + "px";
   } else {
-    popout.style.top = top - overlap + "px";
+    popout.style.top = top - Math.ceil(overlap / u) * u + "px";
   }
 };
 
@@ -350,7 +377,42 @@ const addLinkPreviews = (root = document) => {
 }
 
 /* ---------------------------------------------------------------------------
-   6. Start-up, once the other scripts have run (so the map's
+   6. The layout grid (styles.css, "grid")
+   Blocks whose height comes from their content (galleries, a paper's pictures
+   and tables) get padding under them so they end on a grid line; a project's
+   picture gets a margin under it, so its caption's lines sit on the grid. Both
+   stay right as pictures load and the window changes.
+   A gallery's pictures are cropped (from their shape, filled) to a whole
+   number of units tall.
+   The pink debug grid is debug/grid.js, loaded on the local server only.
+   --------------------------------------------------------------------------- */
+{
+  const PAD = ".plates, .paper figure, .paper .table-wrap, .paper p:has(> img)";
+  const MARGIN = ".project-figure img";
+  const toGrid = (length) => { const u = gridUnit(); return Math.ceil(length / u - 0.01) * u - length; };
+
+  const heights = new ResizeObserver((entries) => entries.forEach(({ target, contentRect }) => {
+    const pad = toGrid(contentRect.height);
+    target.style[target.matches(MARGIN) ? "marginBottom" : "paddingBottom"] = pad > 0.5 ? pad + "px" : "";
+  }));
+
+  /* a picture's height from its width and shape (--r, set from its crop; else its own), rounded to whole units */
+  const plates = new ResizeObserver((entries) => entries.forEach(({ target, contentRect }) => {
+    const u = gridUnit();
+    const shape = parseFloat(getComputedStyle(target).getPropertyValue("--r")) ||
+      (target.naturalWidth || target.width) / (target.naturalHeight || target.height) || 1;
+    const height = Math.max(1, Math.round(contentRect.width / shape / u)) * u;
+    if (Math.abs(contentRect.height - height) > 0.5) target.style.height = height + "px";
+  }));
+
+  document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll(`${PAD}, ${MARGIN}`).forEach((el) => heights.observe(el));
+    document.querySelectorAll(".plate img").forEach((img) => plates.observe(img));
+  });
+}
+
+/* ---------------------------------------------------------------------------
+   7. Start-up, once the other scripts have run (so the map's
    pop-outs are on the page): link previews, then pop-out triggers, then
    placeholder links.
    --------------------------------------------------------------------------- */

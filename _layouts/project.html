@@ -8,7 +8,7 @@ layout: default
 {%- endcomment -%}
 <section aria-labelledby="project-title">
   {%- comment -%} the breadcrumb trail sits on its own line above the title, so long titles get the column's full width {%- endcomment %}
-  <div class="row" style="padding-top:72px">
+  <div class="row" style="padding-top:calc(3 * var(--u))">
     <div class="main">
       {% include breadcrumbs.html projects=true %}
       <div class="sechead"><h1 id="project-title" class="title project-title">{{ page.title | escape }}</h1></div>

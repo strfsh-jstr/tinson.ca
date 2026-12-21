@@ -6,7 +6,7 @@ og_description: What I'm reading now, and the books I recommend.
 ---
 {%- comment -%} the books are in _data/books.yml; each is drawn by _includes/book.html {%- endcomment -%}
 <section id="bookshelf" aria-labelledby="bookshelf-title">
-  <div class="row" style="padding-top:72px">
+  <div class="row" style="padding-top:calc(3 * var(--u))">
     <div class="main">{% include breadcrumbs.html %}
     <div class="sechead"><h1 id="bookshelf-title" class="title">Bookshelf</h1></div>
     {%- if site.data.books.reading.size > 0 %}
@@ -21,7 +21,7 @@ og_description: What I'm reading now, and the books I recommend.
     {%- assign spaced = false -%}{%- if site.data.books.reading.size > 0 -%}{%- assign spaced = true -%}{%- endif -%}
     {%- for shelf in site.data.books.recommended %}
     {%- if shelf.books.size > 0 %}
-    <h2 class="lbl"{% if spaced %} style="margin-top:56px"{% endif %}>{{ shelf.section }}</h2>
+    <h2 class="lbl"{% if spaced %} style="margin-top:var(--u)"{% endif %}>{{ shelf.section }}</h2>
     <div class="shelf">
       {%- for book in shelf.books %}
       {% include book.html book=book %}

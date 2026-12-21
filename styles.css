@@ -3,34 +3,48 @@
    PICTURE the persistence map, a springy thread-and-node network you can tug
    COLOUR paper and ink, print blue for the name and links, stamp red for notes and dates; night blue at night
    TYPE   Inter Tight for titles, the name, nav and clock; IBM Plex Mono for reading, dates, labels, the map and (italic) captions
-   LAYOUT centred 640px column, margin column on the right for pop-outs; stacks below 1100px */
+   LAYOUT centred reading column, margin column on the right for pop-outs; stacks below 1100px
+   GRID   everything sits on a square grid whose unit (--u) is the body text's line height, 28px. Text lines are 1 or 2
+          units tall, spacing is whole units, rules sit on grid lines, and blocks whose height comes from their content
+          (images, figures, galleries) are padded by js/site.js to end on one. Text sits on the lines like writing on ruled
+          paper: each line is nudged down so its baseline falls on its row's bottom grid line ("baselines", near the end).
+          Blocks start on vertical grid lines; links, tags and navs within a row are simply evenly spaced.
+          The reading column is 24 units (672px): halves, thirds, quarters, sixths, eighths and twelfths are whole units.
+          The frame (header, map, galleries, footer) is 36 units, 6 columns of 6. Pop-outs open a unit from the column.
+          A debug view of the grid (debug/grid.css and .js) loads on the local Jekyll server only; it isn't in git */
 :root{color-scheme:light dark;
 --bg:light-dark(#FCFBF8,#0F1B3D);--ink:light-dark(#161513,#F4EFE3);--mute:light-dark(#5E5A52,#B9C0D4);--graphite:color-mix(in srgb,var(--mute) 45%,transparent);--map-line:light-dark(var(--blue),#A8D5CB);
 --rule:light-dark(#D9CFBD,#2C3B68);--card:light-dark(#FFFEFB,#16244D);--kraft:light-dark(#D9CFBD,#24335F);
 --blue:light-dark(#213E8F,#A8D5CB);--red:light-dark(#C21D14,#F27C6B);--wash:light-dark(#F2D5CF,#3B2B4A);--onblue:light-dark(#F4EFE3,#0F1B3D)}
-:root{--mono:'IBM Plex Mono',ui-monospace,'Cascadia Mono',Consolas,monospace;--sans:'Inter Tight',system-ui,sans-serif;
---t-display:500 40px/1.2 var(--sans);--t-title:500 21px/1.3 var(--sans);--t-name:500 21px/1.3 var(--sans);--t-caption:italic 400 13px/1.5 var(--mono);
---t-body:400 17px/1.65 var(--mono);--t-small:400 15px/1.5 var(--mono);--t-label:500 13px/1.4 var(--mono)}
+:root{--u:28px;--cols:24;--col:calc(var(--cols) * var(--u));--gap:var(--u);--frame:calc(36 * var(--u));
+--mono:'IBM Plex Mono',ui-monospace,'Cascadia Mono',Consolas,monospace;--sans:'Inter Tight',system-ui,sans-serif;
+--t-display:500 51.3px/56px var(--sans);--t-section:500 38.5px/56px var(--sans);--t-h3:500 25.6px/28px var(--sans);--t-name:500 21px/28px var(--sans);--t-caption:italic 400 13px/1.5 var(--mono);
+--t-body:400 17px/28px var(--mono);--t-small:400 15px/28px var(--mono);--t-label:500 13px/28px var(--mono)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 /* scrollbar-gutter: keep the scrollbar's space even on pages too short to scroll, so the layout doesn't shift sideways */
-html{scroll-padding-top:88px;scrollbar-gutter:stable}
-body{margin:0;background:var(--bg);color:var(--ink);font:var(--t-body);overflow-x:clip}
+html{scroll-padding-top:calc(4 * var(--u));scrollbar-gutter:stable}
+body{position:relative;min-height:100vh;margin:0;background:var(--bg);color:var(--ink);font:var(--t-body);overflow-x:clip}
 /* INKED PAGE  in every mode the page's words and the logo go through the #ink filter in
    _layouts/default.html, so their ink bleeds and fades unevenly; only the outermost text element is filtered, so nested
    text isn't inked twice; text the scripts build (footnotes, the clock, the projects status line) is listed here
    too. A label that holds a tag (TAGGED [topic]) isn't filtered itself, so its words sit in a <span> that is.
    Buttons (the menu and map-reset buttons too), tags, the map, the selection gauge and the photo viewer's arrows get #ink-edge: the same edges and bleed, without the fading.
-   A faint grain lies over every page like the tooth of a sheet */
+   A faint grain lies over every page like the tooth of a sheet, and over that a light photocopy scan: stray toner
+   specks and faint drum streaks running down the page. Both lie under the words and pictures (z-index -1, on the paper
+   the body's background is drawn on) and cover the whole body, so they scroll with the page. The sticky header is a
+   strip of the same paper with its own copy */
 :root{--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E")}
+:root{--scan:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='s' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='1' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 14 -10'/%3E%3C/filter%3E%3Cfilter id='d' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.35 .0015' numOctaves='2' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 6 -3.8'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23d)' opacity='.25'/%3E%3Crect width='100%25' height='100%25' filter='url(%23s)'/%3E%3C/svg%3E")}
 :is(h1,h2,h3,h4,p,li,blockquote,dd,th,td,figcaption,.when,.what,.where,.st,.navname,.nav a,.fnav a,.links a,.lk > a,.sechead > a,.more .main a,.tlogo,.note > span,.clk,.lbl,.lbl > span,.excerpt pre > span):not(:is(li,blockquote,dd,th,td) *,.tags li,.cta,:has(.tags,.cta)){filter:url(#ink)}
 :is(.cta,.tags a,#g,.selection-measure,.lightbox button,.menu,.mapreset){filter:url(#ink-edge)}
-/* RULES  the dividers are inked too, with #ink-edge. A filtered border would take the text it encloses with it, so each
+/* RULES  the dividers are the footer's, the header's (once the page scrolls), the one under each section label and
+   those between projects; other items are set apart by space on the grid. They're inked too, with #ink-edge. A filtered border would take the text it encloses with it, so each
    rule is a pseudo-element of its own: a 7px strip with the 1px line through its middle (so the filter has room to bleed),
-   laid over a transparent border that keeps the rule's place. --rc is a rule's colour where it isn't --rule */
-:is(.entry,.shelf .book,.proj,.more .main,.paper,.more-on,.fin){position:relative}
-:is(.entry,.shelf .book,.proj,.more .main,.paper,.more-on,.fin)::before,:is(.entry,.shelf .book):last-child::after,.top::after,.collapsed .nav::after{content:"";position:absolute;left:0;right:0;top:-4px;height:7px;pointer-events:none;background:linear-gradient(var(--rc,var(--rule)) 0 0) center/100% 1px no-repeat;filter:url(#ink-edge)}
-:is(.entry,.shelf .book):last-child::after,.top::after,.collapsed .nav::after{top:auto;bottom:-4px}
+   centred on the element's edge so the line lies on a grid line and takes no room. --rc is a rule's colour where it isn't --rule */
+.fin{position:relative}
+.fin::before,.top::after,.collapsed .nav::after{content:"";position:absolute;left:0;right:0;top:-3px;height:7px;pointer-events:none;background:linear-gradient(var(--rc,var(--rule)) 0 0) center/100% 1px no-repeat;filter:url(#ink-edge)}
+.top::after,.collapsed .nav::after{top:auto;bottom:-4px}
 /* the header's rule shows once the page scrolls under it, or while the menu is open */
 .top::after{opacity:0;transition:opacity .25s}
 .top.scrolled::after,.collapsed.open::after{opacity:1}
@@ -41,30 +55,44 @@ body{margin:0;background:var(--bg);color:var(--ink);font:var(--t-body);overflow-
 :is(.pop.below,.pop.excerpt pre)::after,.frame::after{content:"";position:absolute;inset:-1px;border:1px solid var(--rule);pointer-events:none;filter:url(#ink-edge)}
 .frame::after{inset:0}
 /* the grain glows faintly on dark pages and sinks in like ink on paper */
-body::after{content:"";position:fixed;inset:0;z-index:40;pointer-events:none;opacity:.05;mix-blend-mode:overlay;background-image:var(--grain)}
+body::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.05;mix-blend-mode:overlay;background-image:var(--grain)}
+/* the scan: specks and streaks tiled over the page; on dark pages they're inverted so they glow faintly, like the grain */
+body::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.1;mix-blend-mode:screen;
+background:var(--scan) 0 0/600px 600px;filter:invert(1)}
+:root[data-theme=light] body:not(.mood-noir)::before{opacity:.18;mix-blend-mode:multiply;filter:none}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]) body:not(.mood-noir)::before{opacity:.18;mix-blend-mode:multiply;filter:none}}
 :root[data-theme=light] body:not(.mood-noir)::after{opacity:.09;mix-blend-mode:multiply}
 @media (prefers-color-scheme:light){:root:not([data-theme=dark]) body:not(.mood-noir)::after{opacity:.09;mix-blend-mode:multiply}}
+/* the header's paper: scan and grain in one layer */
+.top::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.08;mix-blend-mode:screen;filter:invert(1);
+background:var(--scan) 0 0/600px 600px,var(--grain)}
+:root[data-theme=light] body:not(.mood-noir) .top::before{opacity:.14;mix-blend-mode:multiply;filter:none}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]) body:not(.mood-noir) .top::before{opacity:.14;mix-blend-mode:multiply;filter:none}}
 ::selection{color:var(--ink);background:light-dark(#F2D675,#2C3B68)}
 a{color:var(--blue);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
 a:hover{text-decoration-color:var(--red);text-decoration-thickness:2px}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .title{font-family:var(--sans);font-weight:500;letter-spacing:-.01em;text-wrap:balance}
 .mute{color:var(--mute)}
-/* section labels (EDUCATION, ROLES, FEATURED, ALL PROJECTS, TAGGED [topic]): the same height and the same 8px gap to the
-   divider below everywhere, whether or not they hold a tag */
-.lbl{font:var(--t-label);font-size:14px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);margin:0 0 8px;display:flex;align-items:center;gap:10px;min-height:24px}
+/* section labels (EDUCATION, ROLES, FEATURED, ALL PROJECTS, TAGGED [topic], CURRENTLY READING, MORE ON): all one kind
+   of thing, whatever their element. One grid line, then a rule a unit under it, then a unit before what they head */
+.lbl{font:var(--t-label);font-size:14px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);margin:0 0 calc(2 * var(--u));display:flex;align-items:flex-end;gap:10px;min-height:var(--u)}
 .lbl .tags a{text-transform:none;letter-spacing:normal}
+/* the label's rule, inked like the others (see "rules"), on the grid line a unit below it. The label is nudged down onto
+   its baseline (--bl, "baselines"), so the rule is drawn that much higher to stay on the line */
+.lbl::after{content:"";position:absolute;left:0;right:0;bottom:calc(var(--bl,0px) - var(--u) - 4px);height:7px;pointer-events:none;
+background:linear-gradient(var(--rule) 0 0) center/100% 1px no-repeat;filter:url(#ink-edge)}
 
 /* header */
-.top{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid transparent;transition:transform .3s ease}
+.top{position:sticky;top:0;z-index:30;isolation:isolate;background:var(--bg);transition:transform .3s ease}
 .top.away{transform:translateY(-105%)}
-/* the header scales smoothly instead of stepping at breakpoints: its side padding runs from 16px on a 600px screen to 32px
-   at 1000px, and the logo from 44px at 600px to 58px at 800px, so the row is the same height (the menu button's 44px plus
-   padding) on phones and nothing jumps. The name never wraps: its column keeps it whole */
+/* the header is 3 grid units tall (2 on phones). Its side padding runs from 16px on a 600px screen to 32px at 1000px,
+   and the logo from 44px at 600px to 58px at 800px. Its content spans the page's 36-unit frame.
+   The name never wraps: its column keeps it whole */
 .top{--pad-x:clamp(16px,4vw - 8px,32px)}
-.top .in{max-width:1280px;margin:0 auto;padding:clamp(4px,1vw - 2px,8px) var(--pad-x);display:grid;grid-template-columns:minmax(max-content,1fr) auto minmax(0,1fr);align-items:center;gap:12px}
+.top .in{max-width:calc(var(--frame) + 2 * var(--pad-x));height:calc(3 * var(--u));margin:0 auto;padding:0 var(--pad-x);display:grid;grid-template-columns:minmax(max-content,1fr) auto minmax(0,1fr);align-items:center;gap:12px}
 .nn{position:relative;justify-self:start}
-.nn .pop{top:calc(100% + 18px);left:0;width:auto}
+.nn .pop{top:calc(100% + var(--u));left:0;width:auto}
 .navname{font:var(--t-name);color:var(--ink);text-decoration:none;white-space:nowrap}
 .brand{display:block;line-height:0;color:var(--blue)}
 .nologo .brand{display:none}
@@ -75,16 +103,16 @@ a:hover{text-decoration-color:var(--red);text-decoration-thickness:2px}
 .cls-1{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:var(--lw,12px)}
 .brand{grid-column:2}
 .nav,.menu{grid-column:3;justify-self:end}
-.nav{display:flex;flex-wrap:nowrap;white-space:nowrap;justify-content:flex-end;gap:0 24px;font:var(--t-name)}
-.nav a{color:var(--ink);text-decoration:none;padding:12px 2px;display:inline-block}
+.nav{display:flex;flex-wrap:nowrap;white-space:nowrap;justify-content:flex-end;gap:0 var(--u);font:var(--t-name)}
+.nav a{color:var(--ink);text-decoration:none;padding:14px 0;display:inline-block}
 .nav a:hover,.nav a:focus-visible{color:var(--ink);text-decoration:underline;text-decoration-color:var(--red);text-decoration-thickness:2px;text-underline-offset:6px}
 
 /* the column + margin */
-.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,640px) minmax(0,1fr);column-gap:48px;padding:0 32px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,var(--col)) minmax(0,1fr);column-gap:var(--gap);padding:0 32px}
 .row[hidden]{display:none}
 .main{grid-column:2}
 .side{grid-column:3;position:relative}
-.pop{position:absolute;z-index:5;top:0;left:0;width:240px;margin:0;opacity:0;transform:translateX(-10px);pointer-events:none;transition:opacity .22s ease,transform .22s ease}
+.pop{position:absolute;z-index:5;top:0;left:0;width:calc(8 * var(--u));margin:0;opacity:0;transform:translateX(-10px);pointer-events:none;transition:opacity .22s ease,transform .22s ease}
 /* pop-outs never take the pointer: one that overlaps its link can't steal the hover and make itself close */
 .pop.on{opacity:1;transform:none}
 /* pop-outs in the left margin slide in from the right; pop-outs opened from the map sit under the node as a card */
@@ -117,11 +145,14 @@ a:hover{text-decoration-color:var(--red);text-decoration-thickness:2px}
 .selection-measure output{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);padding:1px 5px;
 background:var(--bg);font:500 11px/1.4 var(--mono);letter-spacing:.04em;white-space:nowrap}
 .ph{background:var(--kraft);display:grid;place-items:center;align-content:center;gap:8px;color:var(--mute);font:var(--t-label)}
-.anchor{background:none;border:0;padding:0 3px;margin:0 -3px;font:inherit;color:inherit;letter-spacing:inherit;cursor:help;text-align:inherit;transition:background-color .18s}
+.anchor{background:none;border:0;padding:0 3px;margin:0 -3px;font:inherit;line-height:normal;color:inherit;letter-spacing:inherit;cursor:help;text-align:inherit;transition:background-color .18s}
 .fn{background:none;border:0;margin-left:1px;padding:2px 4px;cursor:help;vertical-align:super;transition:background-color .18s}
 /* anything with a pop-out: grey underline at rest, red on hover, focus or while its pop-out is open */
 [data-pop]:not(.n){text-decoration:underline;text-decoration-color:var(--graphite);text-decoration-thickness:1px;text-underline-offset:3px}
 [data-pop]:not(.n):hover,[data-pop]:not(.n):focus-visible,[data-pop]:not(.n).on{text-decoration-color:var(--red);text-decoration-thickness:2px}
+/* the outline round a focused pop-out trigger is red and only as tall as its words, not its grid row (a button trigger's
+   line height is its font's own, so its box hugs the text) */
+[data-pop]:not(.n):focus-visible{outline-color:var(--red)}
 a[href^="http"]:not(.n){text-decoration-color:var(--blue)}
 a[href^="http"]:not(.n):hover,a[href^="http"]:not(.n):focus-visible,a[href^="http"]:not(.n).on{text-decoration-color:var(--red)}
 .top .navname[data-pop]{text-decoration:none}
@@ -129,10 +160,10 @@ a[href^="http"]:not(.n):hover,a[href^="http"]:not(.n):focus-visible,a[href^="htt
 /* hero */
 
 /* map: straight on the paper */
-.mapbox{max-width:1240px;margin:32px auto 0;padding:0 32px}
-/* the map's box: the full column width, and a height that eases from 520px on a phone to 640px on a wide screen. The
-   map is drawn at one size inside it (js/map.js fitToBox), so only the box changes with the window */
-.fig{position:relative;height:clamp(520px,50vw,640px)}
+.mapbox{max-width:calc(var(--frame) + 64px);margin:var(--u) auto 0;padding:0 32px}
+/* the map's box: the full frame width, and a height that eases from 520px on a phone to 640px on a wide screen, rounded
+   down to whole grid units. The map is drawn at one size inside it (js/map.js fitToBox), so only the box changes with the window */
+.fig{position:relative;height:round(down,clamp(520px,50vw,640px),var(--u))}
 #g{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible;touch-action:none;user-select:none}
 .e{fill:none;stroke:var(--map-line);stroke-width:1.6;vector-effect:non-scaling-stroke}
 /* faded nodes (previews, and the rest of the map while something is selected) fade only their outline and label;
@@ -154,9 +185,9 @@ a[href^="http"]:not(.n):hover,a[href^="http"]:not(.n):focus-visible,a[href^="htt
 .n.open .sz,.n.k-centre .sz{transform:none}
 #g.dragging,#g.dragging .n{cursor:grabbing}
 /* reset button: a bare circular arrow, node-sized, at the bottom of the map, only while something is open.
-   Its arrow lines up with the left edge of the 640px reading column below (the map and the column share a centre;
+   Its arrow lines up with the left edge of the reading column below (the map and the column share a centre;
    -10px takes up the space around the arrow inside its 44px tap area) */
-.mapreset{position:absolute;bottom:0;left:calc(max(0px,50% - 320px) - 10px);z-index:2;display:grid;place-items:center;width:44px;height:44px;padding:0;color:var(--map-line);background:none;border:0;border-radius:50%;cursor:pointer;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s,color .18s}
+.mapreset{position:absolute;bottom:0;left:calc(max(0px,50% - var(--col) / 2) - 10px);z-index:2;display:grid;place-items:center;width:44px;height:44px;padding:0;color:var(--map-line);background:none;border:0;border-radius:50%;cursor:pointer;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s,color .18s}
 .mapreset span{font:400 30px/1 var(--mono)}
 .mapreset.on{opacity:1;visibility:visible}
 .mapreset:hover,.mapreset:focus-visible{color:var(--map-line)}
@@ -198,91 +229,102 @@ a[href^="http"]:not(.n):hover,a[href^="http"]:not(.n):focus-visible,a[href^="htt
 }
 
 /* text */
-.body p{margin:0 0 18px}
-.links{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;margin-top:26px;font:var(--t-small);font-weight:500}
-.cta{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;background:var(--blue);color:var(--onblue);text-decoration:none;font-weight:500}
+.body p{margin:0 0 var(--u)}
+.links{display:flex;flex-wrap:wrap;align-items:flex-end;gap:var(--u);margin-top:var(--u);font:var(--t-small);font-weight:500}
+/* the button: its words on the same line as the links beside it (it moves down with them, see "baselines"), the
+   button 44px tall and centred on them, reaching 8px into the rows above and below (wrapped rows are a unit apart) */
+.cta{display:block;text-align:center;line-height:var(--u);padding:8px 20px;margin-block:-8px;background:var(--blue);color:var(--onblue);text-decoration:none;font-weight:500}
 /* the cover pop-out of "reading" in the intro (_includes/reading.html) */
 .reading-cover img{box-shadow:0 8px 20px -12px rgba(0,0,0,.5)}
 /* the bookshelf page (bookshelf.html): each book a row like an experience entry, the cover where the years would be.
    Under the cover, a card with the title shows while it loads, and if it has none */
-.shelf .book{display:grid;grid-template-columns:84px minmax(0,1fr);column-gap:24px;padding:20px 0;border-top:1px solid transparent}
-.shelf .book:last-child{border-bottom:1px solid transparent}
-.book-cover{position:relative;width:84px;aspect-ratio:2/3;background:var(--kraft);overflow:hidden}
+/* a cover is 3 by 5 grid units, its top on the row's top grid line (the picture fills it, trimmed a little at the
+   sides); with a unit under it, each book is at least 6 units */
+.shelf .book{display:grid;grid-template-columns:calc(3 * var(--u)) minmax(0,1fr);column-gap:var(--u);padding:0 0 var(--u)}
+.book-cover{position:relative;width:calc(3 * var(--u));height:calc(5 * var(--u));background:var(--kraft);overflow:hidden}
 .book-ph{position:absolute;inset:0;padding:8px;font:var(--t-caption);font-size:11px;line-height:1.3;color:var(--mute);overflow:hidden}
 .book-cover img{position:relative;display:block;width:100%;height:100%;object-fit:cover;box-shadow:0 8px 20px -12px rgba(0,0,0,.5)}
-.book-t{margin:0;font:var(--t-title);text-wrap:balance}
+.book-t{margin:0;font:var(--t-h3);text-wrap:balance}
 .book-t a{color:var(--ink);text-decoration-color:var(--graphite)}
 .book-t a:hover,.book-t a:focus-visible{text-decoration-color:var(--red)}
-.book-note{margin:8px 0 0;font:var(--t-small)}
+.book-note{margin:0;font:var(--t-small)}
 /* "Contact" from the nav: the links give a short wiggle, one after another */
 .links.ping a{animation:wiggle .5s ease-in-out}
 .links.ping a:nth-child(2){animation-delay:.06s}.links.ping a:nth-child(3){animation-delay:.12s}.links.ping a:nth-child(4){animation-delay:.18s}
 @keyframes wiggle{0%,100%{transform:none}20%{transform:rotate(-4deg)}40%{transform:rotate(3deg)}60%{transform:rotate(-2deg)}80%{transform:rotate(1deg)}}
 .cta:hover{color:var(--onblue);background:color-mix(in srgb,var(--blue) 85%,var(--ink))}
-/* every heading (Experience, Projects, a project's title) is the display size, whether it's an h1 or an h2 */
+/* HEADINGS  one scale across the site, set by x-height on the grid (Inter Tight's x-height is .546 of its size):
+     page heading (Experience, Projects, a project's title), h1 or h2   x-height 1 unit     51.3px on 2-unit lines
+     section heading in a paper                                         x-height 3/4 unit   38.5px on 2-unit lines
+     item heading (a project, an experience entry, a book, a paper's subsection)  x-height 1/2 unit  25.6px on 1-unit lines
+   A paper's sub-subsections are bold body text */
 h1,h2{margin:0;font:var(--t-display)}
 /* a project page's return link: its own line above the title, on the right like the other pages' links */
 /* breadcrumbs (_includes/breadcrumbs.html): the way back up, at the top left above a subpage's heading, in the size and
    weight of the other small links. A chevron between steps, drawn here so screen readers skip it */
-.crumbs ol{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px;margin:0 0 12px;padding:0;list-style:none;font:var(--t-small);font-weight:500}
-.crumbs li + li::before{content:"›" / "";margin-right:8px;color:var(--mute)}
+/* the steps are evenly spaced: the chevron follows each step with 8px either side */
+.crumbs ol{display:flex;flex-wrap:wrap;align-items:baseline;gap:0;margin:0;padding:0;list-style:none;font:var(--t-small);font-weight:500}
+.crumbs li:not(:last-child){padding-right:8px}
+.crumbs li:not(:last-child)::after{content:"›" / "";margin-left:8px;color:var(--mute)}
 /* heading rows: the heading on the left, a link on the right (CV, All projects, ← Home, ← All projects) on the heading's
    first line, however long the heading runs */
 /* a section heading and its link (Experience and CV): side by side while both fit, the link under the heading once they would touch */
-.sechead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 24px;margin-bottom:18px}
+.sechead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:0 24px;margin-bottom:var(--u)}
 .sechead > :first-child{flex:1 1 auto}
 .sechead > a{flex:none;white-space:nowrap;font:var(--t-small);font-weight:500}
-/* an entry: its dates in a 78px column beside the title, or above the title when the dates are wider than that column or
-   the title would be left narrower than 16rem */
-.entry{display:flex;flex-wrap:wrap;gap:2px 20px;padding:14px 0;border-top:1px solid transparent}
-.entry > .when{flex:none;min-width:78px}
-.entry > div{flex:1 1 max(100% - 99px,16rem);min-width:0}
-.entry:last-child{border-bottom:1px solid transparent}
-.when{font:var(--t-label);color:var(--red);padding-top:6px;white-space:nowrap}
-.what{font:var(--t-title)}
+/* an entry: its dates in a 3-unit column beside the title, or above the title when the dates are wider than that column
+   or the title would be left narrower than 16rem. A unit under it: with its two lines, 3 grid units */
+.entry{display:flex;flex-wrap:wrap;gap:0;padding:0 0 var(--u)}
+.entry > .when{flex:none;min-width:calc(3 * var(--u))}
+.entry > div{flex:1 1 max(100% - 3 * var(--u) - 1px,16rem);min-width:0}
+.when{font:var(--t-label);color:var(--red);white-space:nowrap}
+.what{font:var(--t-h3)}
 .what a{color:var(--ink);text-decoration-color:color-mix(in srgb,var(--mute) 45%,transparent)}
 .what a:hover,.what a:focus-visible{text-decoration-color:var(--red)}
-.where{font:var(--t-label);color:var(--mute);margin-top:2px}
-.group{margin-top:28px}
-.proj{padding-top:20px;border-top:1px solid transparent}
-/* on a project's own page the entry follows its title (and image) with no rule: the date or byline line belongs with the title */
-.project-page .proj{padding-top:0;border-top:0}
-.project-page .proj::before{content:none}
-/* project rows sit 30px apart; the first one shown in a list starts right under its label, like the first experience entry */
-.proj-row{padding-top:30px}
+.where{font:var(--t-label);color:var(--mute)}
+.group{margin-top:var(--u)}
+.proj{padding-top:0}
+/* project rows sit two grid units apart, with a rule on the grid line between (a unit above the date line); the first
+   one shown in a list starts right under its label's rule, like the first experience entry. "See all projects" too */
+.proj-row{padding-top:calc(2 * var(--u))}
+.proj,.more .main{position:relative}
+#plist > .proj-row:not(:nth-child(1 of :not([hidden]))) .proj::before,.more .main::before{content:"";position:absolute;left:0;right:0;
+top:calc(-1 * var(--u) - 3px);height:7px;pointer-events:none;background:linear-gradient(var(--rule) 0 0) center/100% 1px no-repeat;filter:url(#ink-edge)}
 #plist > .proj-row:nth-child(1 of :not([hidden])),.proj-row.project-page{padding-top:0}
 /* a project's image at the top of its own page: centred in the reading column, never wider than the column,
    never taller than --figure-max-height (tall images shrink to fit, keeping their shape), never larger than itself */
-.project-figure{--figure-max-height:420px;margin:0 0 28px;text-align:center}
+.project-figure{--figure-max-height:420px;margin:0 0 var(--u);text-align:center}
 .project-figure img{display:block;margin:0 auto;width:auto;height:auto;max-width:100%;max-height:var(--figure-max-height)}
 .project-figure img.framed{background:#fff;border:1px solid var(--rule)}
 /* "See all projects" after the homepage list */
-.more .main{margin-top:30px;padding-top:20px;border-top:1px solid transparent;font:var(--t-small);font-weight:500}
+.more .main{margin-top:calc(2 * var(--u));padding-top:0;font:var(--t-small);font-weight:500}
+/* the date line: a unit of space between it and the title under it */
 .proj .st{font:var(--t-label);color:var(--mute)}
+.proj .st + h3{margin-top:var(--u)}
 .proj .st b{color:var(--red);font-weight:inherit;font-style:normal}
-.proj h3{margin:6px 0 0;font:var(--t-title);text-wrap:balance}
+/* a project's title: its x-height half a grid unit (25.6px), half the page heading's; a unit of space under it */
+.proj h3{margin:0 0 var(--u);font:var(--t-h3);text-wrap:balance}
 .pt{color:var(--ink);transition:background-color .18s}
-.proj p{margin:10px 0 0}
-.proj .lk{margin-top:10px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;font:var(--t-small);font-weight:500}
+.proj p{margin:0}
+.proj .lk{display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--u);font:var(--t-small);font-weight:500}
 /* a paper's full text on its project's page (from _papers/): set off from the links by a rule, then sections whose
    headings step down from the page's (section, subsection, sub-subsection). The byline above the links says who wrote it */
-.paper{margin-top:20px;border-top:1px solid transparent}
-.paper > :first-child{margin-top:28px}
+.paper{margin-top:var(--u)}
+.paper > :first-child{margin-top:var(--u)}
 /* on a paper's page, the files sit in the byline (links in the usual link style), and the tags close the page */
 .proj .st.byline a{font:inherit}
-.more-on{margin-top:40px;padding-top:20px;border-top:1px solid transparent}
-.paper h2{margin:40px 0 0;font:var(--t-title);font-size:24px;text-wrap:balance}
-.paper h3{margin:28px 0 0;font:var(--t-title);text-wrap:balance}
-.paper h4{margin:22px 0 0;font:var(--t-body);font-weight:600}
-.paper p,.paper ul,.paper ol,.paper blockquote,.paper table{margin:12px 0 0}
-.paper ul,.paper ol{padding-left:24px}
-.paper li + li{margin-top:6px}
-.paper blockquote{padding-left:16px;border-left:2px solid var(--rule);color:var(--ink)}
+.more-on{margin-top:calc(2 * var(--u));padding-top:0}
+.paper h2{margin:calc(2 * var(--u)) 0 0;font:var(--t-section);text-wrap:balance}
+.paper h3{margin:var(--u) 0 0;font:var(--t-h3);text-wrap:balance}
+.paper h4{margin:var(--u) 0 0;font:var(--t-body);font-weight:600}
+.paper p,.paper ul,.paper ol,.paper blockquote,.paper table{margin:var(--u) 0 0}
+.paper ul,.paper ol{padding-left:var(--u)}
+.paper blockquote{padding-left:calc(var(--u) - 2px);border-left:2px solid var(--rule);color:var(--ink)}
 /* a quote's attribution: the last of two or more paragraphs */
 .paper blockquote p:last-child:not(:first-child){font:var(--t-small);color:var(--mute)}
 /* the reference list: hanging indents, no bullets; long links break anywhere rather than overflow */
 .paper .refs{list-style:none;padding-left:0;font:var(--t-small)}
-.paper .refs li{padding-left:24px;text-indent:-24px}
+.paper .refs li{padding-left:var(--u);text-indent:calc(-1 * var(--u))}
 .paper .refs,.paper .footnotes{overflow-wrap:anywhere}
 /* a paper's notes open in the margin (js/site.js footnotesToPopouts); clicking a number pins its note, so links in it
    can be clicked */
@@ -292,63 +334,71 @@ h1,h2{margin:0;font:var(--t-display)}
 /* footnotes (kramdown), as they show without the script: small superscript numbers, and the notes at the end above a short rule */
 .paper sup{line-height:0}
 .paper a.footnote{font:var(--t-label);color:var(--red)}
-.paper .footnotes{margin-top:40px;font:var(--t-small)}
+.paper .footnotes{margin-top:calc(2 * var(--u));font:var(--t-small)}
 .paper .footnotes hr,.paper hr.fnsep{display:none}
-.paper .footnotes::before{content:"";display:block;width:80px;height:7px;margin:-3px 0 9px;background:linear-gradient(var(--rule) 0 0) center/100% 1px no-repeat;filter:url(#ink-edge)}
-.paper .footnotes ol{padding-left:24px}
+.paper .footnotes::before{content:"";display:block;width:80px;height:7px;margin:-3px 0 -4px;background:linear-gradient(var(--rule) 0 0) center/100% 1px no-repeat;filter:url(#ink-edge)}
+.paper .footnotes ol{padding-left:var(--u)}
 /* tables scroll sideways on narrow screens instead of squeezing */
-.paper .table-wrap{overflow-x:auto;margin-top:16px}
+.paper .table-wrap{overflow-x:auto;margin-top:var(--u)}
 .paper table{border-collapse:collapse;font:var(--t-small);min-width:560px}
-.paper th,.paper td{padding:8px 10px;text-align:left;vertical-align:top;border-top:1px solid var(--rule)}
-.paper th{font:var(--t-label);font-weight:600;border-top:0}
-/* the tags stay on the links' line: when space runs out they wrap within their group, beside the links, rather than the whole group dropping below */
-.proj .lk .tags{flex:0 1 auto;min-width:min-content}
+/* each cell is whole lines; the rule between rows is drawn on the row's top grid line, taking no room */
+.paper th,.paper td{padding:0 var(--u) 0 0;text-align:left;vertical-align:top;background:linear-gradient(var(--rule) 0 0) top/100% 1px no-repeat}
+.paper th{font:var(--t-label);font-weight:600;background:none}
+/* the tags take a line of their own, a unit under the links (or the summary) */
+.proj .lk .tags{flex:1 0 100%;margin-top:var(--u)}
 /* topic tags (from content.js), on the same line as the links */
-.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+/* each tag sits in a row a unit tall, its pill's bottom on the row's bottom grid line */
+.tags > li{display:flex;align-items:flex-end;min-height:var(--u)}
+.tags > li > a{flex:1}
+.tags{display:flex;flex-wrap:wrap;gap:0 6px;margin:0;padding:0;list-style:none}
 /* tags link to the projects with that topic; the one a list is filtered to is filled in */
-.tags a{position:relative;isolation:isolate;overflow:hidden;display:block;font:var(--t-label);color:var(--red);text-decoration:none;border:1px solid var(--red);border-radius:999px;padding:1px 9px;transition:background-color .15s,border-color .15s}
+.tags a{position:relative;isolation:isolate;overflow:hidden;display:block;font:var(--t-label);line-height:18px;color:var(--red);text-decoration:none;border:1px solid var(--red);border-radius:999px;padding:1px 9px;text-align:center;transition:background-color .15s,border-color .15s}
 .tags a::before{content:"";position:absolute;inset:-400% -100%;z-index:-1;pointer-events:none;opacity:0;transform:rotate(45deg);background-image:radial-gradient(circle,color-mix(in srgb,var(--red) 35%,transparent) .65px,transparent .8px);background-size:3px 3px;transition:opacity .15s}
 .tags a:not(.on):hover::before,.tags a:not(.on):focus-visible::before{opacity:1}
 .tags a.on{background:var(--red);border-color:var(--red);color:var(--bg)}
-.foot{padding:112px 32px 56px}
-.fin{--rc:var(--ink);max-width:1104px;margin:0 auto;border-top:1px solid transparent;padding-top:32px;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-items:center;gap:24px}
-.fcol{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 22px;font:var(--t-small);font-weight:500}
-.fcol a{padding:10px 0}
+/* the footer's links have half a unit of padding above and below, so the rule's half unit above and 1.5 under put their line on a row */
+.foot{padding:calc(4 * var(--u)) 32px calc(1.5 * var(--u))}
+.fin{--rc:var(--ink);max-width:var(--frame);margin:0 auto;padding-top:calc(var(--u) / 2);display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-items:center;gap:24px}
+.fcol{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 var(--u);font:var(--t-small);font-weight:500}
+.fcol a{padding:14px 0}
 .fcol .cta{padding:0 16px;min-height:40px;align-self:center}
 .fnav{justify-content:center;font:var(--t-name)}
 .fnav a{color:var(--ink);text-decoration:none}.fnav a:hover,.fnav a:focus-visible{color:var(--ink);text-decoration:underline;text-decoration-color:var(--red);text-decoration-thickness:2px;text-underline-offset:6px}
 
 @media (max-width:900px){
-.foot{padding:80px 20px 40px}
+.foot{padding:calc(3 * var(--u)) 20px calc(1.5 * var(--u))}
 .fin{grid-template-columns:minmax(0,1fr);justify-items:center;gap:4px}
 .fnav{justify-content:center;flex-wrap:nowrap;white-space:nowrap}
 }
 @media (max-width:1100px){
 .row{grid-template-columns:minmax(0,1fr);padding-inline:20px}
 .main,.side{grid-column:1}
-.main{width:100%;max-width:640px;margin-inline:auto}
+.main{width:100%;max-width:var(--col);margin-inline:auto}
 .row{position:relative}
 .side{position:static}
 .pop{position:absolute;width:auto;max-width:min(300px,calc(100vw - 32px));transform:none;margin:0;display:none;z-index:25;background:var(--card);padding:10px;border:1px solid transparent;box-shadow:0 10px 28px -14px rgba(0,0,0,.45)}
 .pop::after{content:"";position:absolute;inset:-1px;border:1px solid var(--rule);pointer-events:none;filter:url(#ink-edge)}
 .pop.on{display:block;transform:none}
+/* a picture never runs out of its card: js/site.js shrinks it to the window, this keeps it inside if the script can't */
+.pop:has(img){max-width:calc(100vw - 24px)}
+.pop img{max-width:calc(100vw - 48px);height:auto}
 .mapbox{padding:0 20px}
 }
 @media (max-width:760px){
 /* on touch screens a swipe across the map scrolls the page; dragging a node still moves it */
 #g{touch-action:pan-y}
-:root{--t-display:500 36px/1.2 var(--sans)}
 }
 /* phones: a slim row, with the logo at its smallest */
 @media (max-width:600px){
-html{scroll-padding-top:64px}
+html{scroll-padding-top:calc(3 * var(--u))}
+.top .in{height:calc(2 * var(--u))}
 }
 /* the links never wrap: whenever they would not fit in one line beside the name and logo, js/site.js gives the header
    .collapsed and they fold into a panel under the header that a menu button opens (without the script they stay in the row) */
 .collapsed .menu{display:grid}
-.collapsed .nav{display:none;position:absolute;justify-self:stretch;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;padding:4px var(--pad-x) 12px;background:var(--bg);border-bottom:1px solid transparent}
+.collapsed .nav{display:none;position:absolute;justify-self:stretch;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;padding:calc(var(--u) / 2) var(--pad-x);background:var(--bg)}
 .collapsed.open .nav{display:flex}
-.collapsed .nav a{padding:12px 0}
+.collapsed .nav a{padding:14px 0}
 /* the menu button: three lines that become a cross while the menu is open, at once (no animation) */
 .menu{display:none;place-items:center;width:44px;height:44px;margin-right:-10px;padding:0;border:0;background:none;color:var(--ink);cursor:pointer}
 .menu span,.menu span::before,.menu span::after{display:block;width:22px;height:2px;background:currentColor}
@@ -372,15 +422,16 @@ body.mood-noir{--bg:#0D0B09;--ink:#EDE5D6;--mute:#A0937F;--graphite:#5A5145;--ma
 .mood-noir .top .navname,.mood-noir .top .menu,.mood-noir .top .nav a,.mood-noir .top .nav a:hover,.mood-noir .top .nav a:focus-visible,
 .mood-noir .fnav a,.mood-noir .fnav a:hover,.mood-noir .fnav a:focus-visible{color:var(--blue)}
 
-/* a photo project's pictures (gallery: in the front matter, _layouts/project.html, _includes/plate.html): rows on a
-   6-column grid wider than the reading column, with the same gutter between pictures and between rows. Each picture
+/* a photo project's pictures (gallery: in the front matter, _layouts/project.html, _includes/plate.html): rows on the
+   frame's 6 columns of 6 units. Each picture is inset half a unit from its columns' edges, so a unit-wide gutter
+   straddles each column line, and a unit separates rows. js/site.js crops each picture's height to whole units. Each picture
    spans --cols and shows at its crop (--r, width over height), filled. A cutout is drawn at --w of its columns, can
    shift sideways over its neighbour (--shift, a share of its own width) and casts a shadow */
-.plates{--gap:16px;max-width:1104px;margin:56px auto 0;padding:0 32px;display:grid;gap:var(--gap)}
-.plate-row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--gap)}
+.plates{--gap:var(--u);max-width:calc(var(--frame) + 64px);margin:calc(2 * var(--u)) auto 0;padding:0 32px;display:grid;gap:var(--gap)}
+.plate-row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--gap) 0}
 .plate,.plate-stack{grid-column:span var(--cols)}
 .plate-stack{display:grid;gap:var(--gap)}
-.plate{display:block;cursor:zoom-in}
+.plate{display:block;padding-inline:calc(var(--u) / 2);cursor:zoom-in}
 .plate img{display:block;width:100%;height:auto;aspect-ratio:var(--r);object-fit:cover;background:var(--card)}
 .plate.cutout{position:relative;z-index:2}
 .plate.cutout img{width:var(--w,100%);margin:0 auto;object-fit:contain;background:none;translate:var(--shift,0) 0;filter:drop-shadow(0 22px 28px rgba(0,0,0,.7))}
@@ -400,7 +451,25 @@ body.mood-noir{--bg:#0D0B09;--ink:#EDE5D6;--mute:#A0937F;--graphite:#5A5145;--ma
 .lightbox .close{top:28px;right:8px;translate:none;font-size:28px}
 @media (max-width:1100px){.plates{padding:0 20px}}
 /* phones: the same grid, with narrower gutters */
-@media (max-width:600px){.plates{--gap:8px;margin-top:40px}}
+@media (max-width:600px){.plate{padding-inline:4px}}
+
+/* BASELINES  each line of text is nudged down so its baseline sits on the grid line at the bottom of its row. The nudge
+   is half the line height less half the font's ascent minus descent: IBM Plex Mono .375 of its size, Inter Tight .364.
+   Only the outermost text element moves (not text inside it, nor pop-outs, which float free of the grid); --bl is
+   its type's nudge. Tags aren't moved: their pills' bottoms sit on grid lines instead (a tag in a label moves back
+   up). The Email button moves with its words, so it stays centred on them */
+:root{--bl-body:7.625px;--bl-small:8.375px;--bl-label:9.125px;--bl-lbl:8.75px;--bl-title:6.36px;--bl-h3:4.69px;--bl-h2:14px;--bl-display:9.34px}
+:is(p,li,dd,td,th,h1,h2,h3,h4,.project-figure .cap,.when,.what,.where,.st,.lbl,.crumbs ol,.links > a,.lk > a,.sechead > a,.more .main a,.navname,.nav a,.fnav a):not(.pop,.pop *,:is(p,li,dd,td,th,h1,h2,h3,h4,.lbl,.crumbs ol,.tags,.st,.what,.where) *){position:relative;top:var(--bl,var(--bl-body))}
+h1,h2{--bl:var(--bl-display)}
+.paper h2{--bl:var(--bl-h2)}
+:is(h3,.what,.navname,.nav a,.fnav a){--bl:var(--bl-title)}
+:is(.when,.where,.st,.paper th,.project-figure .cap){--bl:var(--bl-label)}
+:is(.proj h3,.book-t,.what,.paper h3){--bl:var(--bl-h3)}
+.lbl{--bl:var(--bl-lbl)}
+.lbl .tags{position:relative;top:calc(-1 * var(--bl-lbl))}
+:is(.crumbs ol,.links > a,.lk > a,.sechead > a,.more .main a,.book-note,.paper .refs li,.paper .footnotes li,.paper td,.paper blockquote p:last-child:not(:first-child)){--bl:var(--bl-small)}
+/* a figure's caption: whole lines under the picture, which js/site.js pads to end on a grid line */
+.project-figure .cap{margin-top:0;line-height:var(--u)}
 
 /* small grey text is italic. Last in the file because the rules above set it with the font shorthand, which resets the style */
 .mute,.clk-z,.cap,.ph,.book-ph,.where,.proj .st,.paper blockquote p:last-child:not(:first-child){font-style:italic}
