@@ -1,7 +1,8 @@
 /* VOICE  a researcher's working page: quiet, exact, a little odd in the margins
    IDEA   a printed book chapter: one reading column, figures and notes slipping out into the margin
    PICTURE the persistence map, a springy thread-and-node network you can tug
-   COLOUR paper and ink, print blue for the name and links, stamp red for notes and dates; night blue at night
+   COLOUR paper and ink, print blue for the name and links, stamp red for notes and dates; at night, navy paper with
+          turquoise for links, the map, the dividers and a faint blueprint grid
    TYPE   Inter Tight for titles, the name, nav and clock; IBM Plex Mono for reading, dates, labels, the map and (italic) captions
    LAYOUT centred reading column, margin column on the right for pop-outs; stacks below 68.75em (1100px)
    GRID   everything sits on a square grid whose unit (--u) is the body text's line height, 1.75rem (28px when the
@@ -16,9 +17,9 @@
           The frame (header, map, galleries, footer) is 36 units, 6 columns of 6. Pop-outs open a unit from the column.
           A debug view of the grid (debug/grid.css and .js) loads on the local Jekyll server only; it isn't in git */
 :root{color-scheme:light dark;
---bg:light-dark(#FCFBF8,#0F1B3D);--ink:light-dark(#161513,#F4EFE3);--mute:light-dark(#5E5A52,#B9C0D4);--graphite:color-mix(in srgb,var(--mute) 45%,transparent);--map-line:light-dark(var(--blue),#A8D5CB);
---rule:light-dark(#D9CFBD,#2C3B68);--card:light-dark(#FFFEFB,#16244D);--kraft:light-dark(#D9CFBD,#24335F);
---blue:light-dark(#213E8F,#A8D5CB);--red:light-dark(#C21D14,#F27C6B);--wash:light-dark(#F2D5CF,#3B2B4A);--onblue:light-dark(#F4EFE3,#0F1B3D)}
+--bg:light-dark(#FCFBF8,#0F1B3D);--ink:light-dark(#161513,#F4EFE3);--mute:light-dark(#5E5A52,#B9C0D4);--graphite:color-mix(in srgb,var(--mute) 45%,transparent);
+--rule:light-dark(#D9CFBD,color-mix(in srgb,#A8D5CB 60%,#0F1B3D));--card:light-dark(#FFFEFB,#16244D);--kraft:light-dark(#D9CFBD,#24335F);
+--blue:light-dark(#213E8F,#A8D5CB);--red:light-dark(#C21D14,#F27C6B)}
 :root{--u:1.75rem;--cols:24;--col:calc(var(--cols) * var(--u));--gap:var(--u);--frame:calc(36 * var(--u));
 --mono:'IBM Plex Mono',ui-monospace,'Cascadia Mono',Consolas,monospace;--sans:'Inter Tight',system-ui,sans-serif}
 /* TYPE SCALE  six sizes, each set by its x-height in 32nds of a grid unit (Inter Tight's x-height is .546 of its
@@ -89,6 +90,17 @@ background:var(--scan) 0 0/600px 600px;filter:invert(1)}
 @media (prefers-color-scheme:light){:root:not([data-theme=dark]) body:not(.mood-noir)::before{opacity:.18;mix-blend-mode:multiply;filter:none}}
 :root[data-theme=light] body:not(.mood-noir)::after{opacity:.09;mix-blend-mode:multiply}
 @media (prefers-color-scheme:light){:root:not([data-theme=dark]) body:not(.mood-noir)::after{opacity:.09;mix-blend-mode:multiply}}
+/* BLUEPRINT  at night the page is a blueprint: the grid printed faintly over the paper in the night's turquoise, a line
+   every unit, the vertical lines on the reading column's edges (the column is centred and 24 units wide, so a line runs
+   down the middle). It's inked like the rules (#ink-edge), and drawn solid then faded as one layer, so where lines cross
+   they're no brighter than the lines. The layer covers the whole page (the root is its containing block), under the
+   texture and the words, and scrolls with it; the header keeps its plain strip of paper. Not on noir pages, whose
+   pictures want the dark plain */
+:root{position:relative;--blueprint:var(--blue)}
+:root[data-theme=dark]:not(:has(body.mood-noir))::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.08;filter:url(#ink-edge);
+background:linear-gradient(var(--blueprint) 0 1px,transparent 1px) 0 0/var(--u) var(--u),linear-gradient(90deg,var(--blueprint) 0 1px,transparent 1px) calc(50% + var(--u) / 2) 0/var(--u) var(--u)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]):not(:has(body.mood-noir))::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.08;filter:url(#ink-edge);
+background:linear-gradient(var(--blueprint) 0 1px,transparent 1px) 0 0/var(--u) var(--u),linear-gradient(90deg,var(--blueprint) 0 1px,transparent 1px) calc(50% + var(--u) / 2) 0/var(--u) var(--u)}}
 /* the header's paper: scan and grain in one layer */
 .top::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.08;mix-blend-mode:screen;filter:invert(1);
 background:var(--scan) 0 0/600px 600px,var(--grain)}
@@ -163,7 +175,7 @@ background:linear-gradient(var(--rule) 0 0) center/100% 1px no-repeat;filter:url
 .note b,.fn{font:500 var(--fs-label)/1 var(--mono);color:var(--red)}
 .note b{margin-right:6px}
 .cap{margin-top:8px;font:var(--t-caption);color:var(--mute)}
-.selection-measure{position:fixed;z-index:60;width:48px;color:var(--map-line);pointer-events:none}
+.selection-measure{position:fixed;z-index:60;width:48px;color:var(--blue);pointer-events:none}
 .selection-measure[hidden]{display:none}
 .selection-measure svg{display:block;width:48px;height:100%;overflow:visible}
 .selection-measure path{fill:none;stroke:currentColor;stroke-width:1;vector-effect:non-scaling-stroke;stroke-linecap:square}
@@ -191,15 +203,15 @@ a[href^="http"]:not(.n):hover,a[href^="http"]:not(.n):focus-visible,a[href^="htt
    changes with the window */
 .fig{position:relative;height:round(down,clamp(32.5rem,50vw,40rem),var(--u))}
 #g{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible;touch-action:none;user-select:none}
-.e{fill:none;stroke:var(--map-line);stroke-width:1.6;vector-effect:non-scaling-stroke}
+.e{fill:none;stroke:var(--blue);stroke-width:1.6;vector-effect:non-scaling-stroke}
 /* faded nodes (previews, and the rest of the map while something is selected) fade only their outline and label;
    the inside stays solid page colour, so threads never show through a faded node. --fade sets how faint */
 .n{--fade:1;cursor:pointer;outline:none;touch-action:none}
 /* every node is an outline in its kind's colour, except the centre, which is filled */
-.n .sh{fill:var(--bg);stroke:var(--map-line);stroke-width:2;vector-effect:non-scaling-stroke;stroke-opacity:var(--fade)}
-.n.k-theme .sh{stroke:var(--map-line)}
-.n.k-centre .sh{fill:color-mix(in srgb,var(--map-line) calc(var(--fade) * 100%),var(--bg));stroke:var(--map-line)}
-.n .lb{font:400 var(--fs-small)/1 var(--mono);fill:var(--map-line);text-anchor:middle;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round;opacity:var(--fade)}
+.n .sh{fill:var(--bg);stroke:var(--blue);stroke-width:2;vector-effect:non-scaling-stroke;stroke-opacity:var(--fade)}
+.n.k-theme .sh{stroke:var(--blue)}
+.n.k-centre .sh{fill:color-mix(in srgb,var(--blue) calc(var(--fade) * 100%),var(--bg));stroke:var(--blue)}
+.n .lb{font:400 var(--fs-small)/1 var(--mono);fill:var(--blue);text-anchor:middle;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round;opacity:var(--fade)}
 .n.k-theme .lb,.n.k-centre .lb{font-size:var(--fs-body);font-weight:600}
 .n .lbg{fill:var(--bg)}
 .n .hit{fill:transparent}
@@ -213,10 +225,10 @@ a[href^="http"]:not(.n):hover,a[href^="http"]:not(.n):focus-visible,a[href^="htt
 /* reset button: a bare circular arrow, node-sized, at the bottom of the map, only while something is open.
    Its arrow lines up with the left edge of the reading column below (the map and the column share a centre;
    -10px takes up the space around the arrow inside its 44px tap area) */
-.mapreset{position:absolute;bottom:0;left:calc(max(0px,50% - var(--col) / 2) - 10px);z-index:2;display:grid;place-items:center;width:44px;height:44px;padding:0;color:var(--map-line);background:none;border:0;border-radius:50%;cursor:pointer;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s,color .18s}
+.mapreset{position:absolute;bottom:0;left:calc(max(0px,50% - var(--col) / 2) - 10px);z-index:2;display:grid;place-items:center;width:44px;height:44px;padding:0;color:var(--blue);background:none;border:0;border-radius:50%;cursor:pointer;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s,color .18s}
 .mapreset span{font:400 30px/1 var(--mono)}
 .mapreset.on{opacity:1;visibility:visible}
-.mapreset:hover,.mapreset:focus-visible{color:var(--map-line)}
+.mapreset:hover,.mapreset:focus-visible{color:var(--blue)}
 .n.hid,.e.hid{display:none}
 /* faint previews can't be interacted with: the pointer passes straight through them */
 .n.ghost{--fade:.32;pointer-events:none}
@@ -227,11 +239,11 @@ a[href^="http"]:not(.n):hover,a[href^="http"]:not(.n):focus-visible,a[href^="htt
 @keyframes map-grow{from{transform:scale(.3)}}
 .n,.e{animation:map-appear .35s ease-out}
 .n .sz{animation:map-grow .4s cubic-bezier(.2,.8,.3,1)}
-.n.k-project .sh{stroke:var(--map-line)}
-.n:focus-visible .sh{stroke:var(--map-line);stroke-width:2.6}
+.n.k-project .sh{stroke:var(--blue)}
+.n:focus-visible .sh{stroke:var(--blue);stroke-width:2.6}
 #g.focus .n:not(.on){--fade:.18}#g.focus .e:not(.on){opacity:.08}
 .e.on{stroke-width:2.2}
-.n .ul{stroke:var(--map-line);stroke-width:1.2;vector-effect:non-scaling-stroke;opacity:0;transition:opacity .15s}
+.n .ul{stroke:var(--blue);stroke-width:1.2;vector-effect:non-scaling-stroke;opacity:0;transition:opacity .15s}
 /* the underline marks a link, and only that: the label of a node that links somewhere (a project with a write-up, a
    topic with projects) underlines while the pointer is on the label itself, since clicking the label follows the link.
    Nothing else is underlined (except for keyboard focus); the hand cursor and the faint previews show the rest is live */
@@ -239,7 +251,7 @@ a[href^="http"]:not(.n):hover,a[href^="http"]:not(.n):focus-visible,a[href^="htt
 .n.link .lb{fill:var(--blue)}
 .n.link .ul{stroke:var(--blue);opacity:var(--fade)}
 .n.link .lb:hover ~ .ul,.n.link .lbg:hover ~ .ul,.n.link:focus-visible .ul{stroke:var(--red)}
-.n.k-topic.link .lb{fill:var(--map-line)}
+.n.k-topic.link .lb{fill:var(--blue)}
 .n.k-topic.link .ul{stroke:var(--red);opacity:0}
 
 /* dark map: blueprint lines, with no shape or label fill masking the threads */
@@ -259,7 +271,7 @@ a[href^="http"]:not(.n):hover,a[href^="http"]:not(.n):focus-visible,a[href^="htt
 .links{display:flex;flex-wrap:wrap;align-items:flex-end;gap:var(--u);margin-top:var(--u);font:var(--t-link)}
 /* the button: its words on the same line as the links beside it (it moves with them, see "alignment"), the
    button 44px tall and centred on them, reaching 8px into the rows above and below (wrapped rows are a unit apart) */
-.cta{display:block;text-align:center;line-height:var(--u);padding:8px 20px;margin-block:-8px;background:var(--blue);color:var(--onblue);text-decoration:none;font-weight:500}
+.cta{display:block;text-align:center;line-height:var(--u);padding:8px 20px;margin-block:-8px;background:var(--blue);color:var(--bg);text-decoration:none;font-weight:500}
 /* the cover pop-out of "reading" in the intro (_includes/reading.html) */
 .reading-cover img{box-shadow:0 8px 20px -12px rgba(0,0,0,.5)}
 /* the bookshelf page (bookshelf.html): each book a row like an experience entry, the cover where the years would be.
@@ -278,7 +290,7 @@ a[href^="http"]:not(.n):hover,a[href^="http"]:not(.n):focus-visible,a[href^="htt
 .links.ping a{animation:wiggle .5s ease-in-out}
 .links.ping a:nth-child(2){animation-delay:.06s}.links.ping a:nth-child(3){animation-delay:.12s}.links.ping a:nth-child(4){animation-delay:.18s}
 @keyframes wiggle{0%,100%{transform:none}20%{transform:rotate(-4deg)}40%{transform:rotate(3deg)}60%{transform:rotate(-2deg)}80%{transform:rotate(1deg)}}
-.cta:hover{color:var(--onblue);background:color-mix(in srgb,var(--blue) 85%,var(--ink))}
+.cta:hover{color:var(--bg);background:color-mix(in srgb,var(--blue) 85%,var(--ink))}
 /* HEADINGS  from the type scale (TYPE SCALE, at the top):
      page heading (Experience, Projects, a project's title), h1 or h2   display: x-height 3/4 to 1 unit, 38.5 to 51.3px
      section heading in a paper                                         section: x-height 5/8 to 3/4 unit, 32 to 38.5px
@@ -384,7 +396,7 @@ top:calc(-1 * var(--u) - 3px);height:7px;pointer-events:none;background:linear-g
 .tags a.on{background:var(--red);border-color:var(--red);color:var(--bg)}
 /* the footer's links have half a unit of padding above and below, so the rule's half unit above and 1.5 under put their line on a row */
 .foot{padding:calc(4 * var(--u)) 2rem calc(1.5 * var(--u))}
-.fin{--rc:var(--ink);max-width:var(--frame);margin:0 auto;padding-top:calc(var(--u) / 2);display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-items:center;gap:24px}
+.fin{--rc:light-dark(var(--ink),var(--rule));max-width:var(--frame);margin:0 auto;padding-top:calc(var(--u) / 2);display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-items:center;gap:24px}
 .fcol{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 var(--u);font:var(--t-link)}
 .fcol a{padding:14px 0}
 .fcol .cta{padding:0 16px;min-height:40px;align-self:center}
@@ -440,8 +452,8 @@ top:calc(-1 * var(--u) - 3px);height:7px;pointer-events:none;background:linear-g
    brass for links, burnt ochre for the header's name and links, ember for dates and tags, and faint film grain over everything. For photo projects whose
    pictures want a dark room */
 :root:has(body.mood-noir){color-scheme:dark}
-body.mood-noir{--bg:#0D0B09;--ink:#EDE5D6;--mute:#A0937F;--graphite:#5A5145;--map-line:#D2A968;
---rule:var(--card);--card:#17140F;--kraft:#2B261F;--blue:#D2A968;--red:#E35D4F;--wash:#2A1A14;--onblue:#0D0B09}
+body.mood-noir{--bg:#0D0B09;--ink:#EDE5D6;--mute:#A0937F;--graphite:#5A5145;
+--rule:var(--card);--card:#17140F;--kraft:#2B261F;--blue:#D2A968;--red:#E35D4F}
 .mood-noir .fin{--rc:var(--rule)}
 .mood-noir ::selection{color:#0D0B09;background:#D2A968}
 /* the header and footer links match the project's brass-coloured external link */

@@ -18,16 +18,17 @@ const escapeHtml = (text) =>
 
 const prefersReducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** A length from the root's CSS custom properties in px (--u, the grid unit; --gap, column to margin). */
-const cssPx = (name) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name)) || 0;
-const gridUnit = () => {
+/** A length from the root's CSS custom properties in px (--u, the grid unit; --gap, column to margin). They're in
+    rem, so they're measured on a probe rather than parsed */
+const cssPx = (name) => {
   const probe = document.createElement("div");
-  probe.style.cssText = "position:absolute;visibility:hidden;height:var(--u)";
+  probe.style.cssText = `position:absolute;visibility:hidden;height:var(${name})`;
   document.body.append(probe);
-  const u = probe.offsetHeight || 28;
+  const px = probe.getBoundingClientRect().height;
   probe.remove();
-  return u;
+  return px;
 };
+const gridUnit = () => cssPx("--u") || 28;
 
 /** The HTML for an image pop-out (an `image` from _data/ or _projects/), with id "pop-<key>". */
 const imagePopoutHtml = (key, image, style = "") => {
@@ -52,7 +53,7 @@ const imagePopoutHtml = (key, image, style = "") => {
    --------------------------------------------------------------------------- */
 
 const narrowScreen = matchMedia("(max-width:68.75em)");
-const popoutGap = () => cssPx("--gap") || 56; // space between the reading column and a margin pop-out
+const popoutGap = () => cssPx("--gap") || 28; // space between the reading column and a margin pop-out: a unit
 const EDGE = 12;       // minimum distance from the window edge
 const MIN_MARGIN_IMAGE = 200; // a wide image shrinks to fit the margin, but no smaller than this (then it opens below instead)
 
