@@ -42,7 +42,8 @@
 <script src="{{ "/debug/grid.js" | relative_url }}" defer></script>
 {%- endif %}
 </head>
-{%- comment -%} a page with mood: noir is set dark whatever the theme (styles.css, "moody pages") {%- endcomment %}
+{%- comment -%} a page's mood (styles.css, "moody pages"): darkroom sets it dark whatever the theme; ephemera lays a
+  gallery's pictures out like loose bits of paper {%- endcomment %}
 <body{% if page.mood %} class="mood-{{ page.mood | escape }}"{% endif %}>
 {%- comment -%} ink on paper for the page's words (styles.css, "inked page"): letter edges roughened by fine noise,
   a little bleed, and ink that fades in broad uneven patches {%- endcomment %}

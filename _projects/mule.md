@@ -6,7 +6,7 @@ context: Menu photography, The Other Bird
 topics:
 - Photography
 - Food
-mood: noir
+mood: darkroom
 scripts:
 - /js/gallery.js
 image:

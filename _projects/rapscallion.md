@@ -7,7 +7,7 @@ topics:
 - Photography
 - Food
 # the page is set dark, whatever the site's theme (styles.css, "moody pages")
-mood: noir
+mood: darkroom
 # opens a picture whole, full screen, when it's clicked
 scripts:
 - /js/gallery.js

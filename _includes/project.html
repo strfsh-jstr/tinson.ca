@@ -28,7 +28,8 @@
     </div>
     {%- endif %}
     {%- else %}
-    <div class="st"><b>{% if when contains "-" %}{{ when | append: "-01" | date: "%B %Y" }}{% else %}{{ when }}{% endif %}{% if p.ongoing %} – ongoing{% endif %}</b> · {{ p.context | escape }}</div>
+    {%- comment -%} a project with no `when` shows just its context {%- endcomment %}
+    <div class="st">{% if when != "" %}<b>{% if when contains "-" %}{{ when | append: "-01" | date: "%B %Y" }}{% else %}{{ when }}{% endif %}{% if p.ongoing %} – ongoing{% endif %}</b> · {% endif %}{{ p.context | escape }}</div>
     {%- unless include.standalone %}
     <h3><a class="pt" href="{{ p.url | relative_url }}"{% if p.image %} data-pop="{{ p.slug }}"{% endif %}>{{ p.title | escape }}</a></h3>
     {%- endunless %}

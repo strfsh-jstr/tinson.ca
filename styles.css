@@ -86,26 +86,26 @@ body::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
 /* the scan: specks and streaks tiled over the page; on dark pages they're inverted so they glow faintly, like the grain */
 body::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.1;mix-blend-mode:screen;
 background:var(--scan) 0 0/600px 600px;filter:invert(1)}
-:root[data-theme=light] body:not(.mood-noir)::before{opacity:.18;mix-blend-mode:multiply;filter:none}
-@media (prefers-color-scheme:light){:root:not([data-theme=dark]) body:not(.mood-noir)::before{opacity:.18;mix-blend-mode:multiply;filter:none}}
-:root[data-theme=light] body:not(.mood-noir)::after{opacity:.09;mix-blend-mode:multiply}
-@media (prefers-color-scheme:light){:root:not([data-theme=dark]) body:not(.mood-noir)::after{opacity:.09;mix-blend-mode:multiply}}
+:root[data-theme=light] body:not(.mood-darkroom)::before{opacity:.18;mix-blend-mode:multiply;filter:none}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]) body:not(.mood-darkroom)::before{opacity:.18;mix-blend-mode:multiply;filter:none}}
+:root[data-theme=light] body:not(.mood-darkroom)::after{opacity:.09;mix-blend-mode:multiply}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]) body:not(.mood-darkroom)::after{opacity:.09;mix-blend-mode:multiply}}
 /* BLUEPRINT  at night the page is a blueprint: the grid printed faintly over the paper in the night's turquoise, a line
    every unit, the vertical lines on the reading column's edges (the column is centred and 24 units wide, so a line runs
    down the middle). It's inked like the rules (#ink-edge), and drawn solid then faded as one layer, so where lines cross
    they're no brighter than the lines. The layer covers the whole page (the root is its containing block), under the
-   texture and the words, and scrolls with it; the header keeps its plain strip of paper. Not on noir pages, whose
+   texture and the words, and scrolls with it; the header keeps its plain strip of paper. Not on darkroom pages, whose
    pictures want the dark plain */
 :root{position:relative;--blueprint:var(--blue)}
-:root[data-theme=dark]:not(:has(body.mood-noir))::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.08;filter:url(#ink-edge);
+:root[data-theme=dark]:not(:has(body.mood-darkroom))::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.08;filter:url(#ink-edge);
 background:linear-gradient(var(--blueprint) 0 1px,transparent 1px) 0 0/var(--u) var(--u),linear-gradient(90deg,var(--blueprint) 0 1px,transparent 1px) calc(50% + var(--u) / 2) 0/var(--u) var(--u)}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]):not(:has(body.mood-noir))::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.08;filter:url(#ink-edge);
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]):not(:has(body.mood-darkroom))::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.08;filter:url(#ink-edge);
 background:linear-gradient(var(--blueprint) 0 1px,transparent 1px) 0 0/var(--u) var(--u),linear-gradient(90deg,var(--blueprint) 0 1px,transparent 1px) calc(50% + var(--u) / 2) 0/var(--u) var(--u)}}
 /* the header's paper: scan and grain in one layer */
 .top::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.08;mix-blend-mode:screen;filter:invert(1);
 background:var(--scan) 0 0/600px 600px,var(--grain)}
-:root[data-theme=light] body:not(.mood-noir) .top::before{opacity:.14;mix-blend-mode:multiply;filter:none}
-@media (prefers-color-scheme:light){:root:not([data-theme=dark]) body:not(.mood-noir) .top::before{opacity:.14;mix-blend-mode:multiply;filter:none}}
+:root[data-theme=light] body:not(.mood-darkroom) .top::before{opacity:.14;mix-blend-mode:multiply;filter:none}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]) body:not(.mood-darkroom) .top::before{opacity:.14;mix-blend-mode:multiply;filter:none}}
 ::selection{color:var(--ink);background:light-dark(#F2D675,#2C3B68)}
 a{color:var(--blue);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
 a:hover{text-decoration-color:var(--red);text-decoration-thickness:2px}
@@ -135,7 +135,7 @@ background:linear-gradient(var(--rule) 0 0) center/100% 1px no-repeat;filter:url
 .brand{display:block;line-height:0;color:var(--blue)}
 .tlogo{color:var(--blue);display:block;width:58px;height:auto}
 /* the logo is drawn for paper: on dark pages and in dark mode it steps aside, keeping its place in the header */
-.mood-noir .brand,:root[data-theme=dark] .brand{visibility:hidden}
+.mood-darkroom .brand,:root[data-theme=dark] .brand{visibility:hidden}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .brand{visibility:hidden}}
 .cls-1{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:var(--lw,12px)}
 .brand{grid-column:2}
@@ -447,38 +447,57 @@ top:calc(-1 * var(--u) - 3px);height:7px;pointer-events:none;background:linear-g
 .open .menu span::before{transform:translateY(7px) rotate(45deg)}
 .open .menu span::after{transform:translateY(-7px) rotate(-45deg)}
 @media (prefers-reduced-motion:reduce){.mapreset,.pop,.anchor,.fn,.e,.n,.n .sz,.links.ping .cta,.links.ping a{transition:none;animation:none}}
-/* MOODY PAGES  a project with mood: noir in its front matter (the body gets .mood-noir): the same page as any
+/* MOODY PAGES  a project with mood: darkroom in its front matter (the body gets .mood-darkroom): the same page as any
    project's, set after hours whatever the site's theme. Warm near-black from header to footer, candle cream for text,
    brass for links, burnt ochre for the header's name and links, ember for dates and tags, and faint film grain over everything. For photo projects whose
    pictures want a dark room */
-:root:has(body.mood-noir){color-scheme:dark}
-body.mood-noir{--bg:#0D0B09;--ink:#EDE5D6;--mute:#A0937F;--graphite:#5A5145;
+:root:has(body.mood-darkroom){color-scheme:dark}
+body.mood-darkroom{--bg:#0D0B09;--ink:#EDE5D6;--mute:#A0937F;--graphite:#5A5145;
 --rule:var(--card);--card:#17140F;--kraft:#2B261F;--blue:#D2A968;--red:#E35D4F}
-.mood-noir .fin{--rc:var(--rule)}
-.mood-noir ::selection{color:#0D0B09;background:#D2A968}
+.mood-darkroom .fin{--rc:var(--rule)}
+.mood-darkroom ::selection{color:#0D0B09;background:#D2A968}
 /* the header and footer links match the project's brass-coloured external link */
-.mood-noir .top .navname,.mood-noir .top .menu,.mood-noir .top .nav a,.mood-noir .top .nav a:hover,.mood-noir .top .nav a:focus-visible,
-.mood-noir .fnav a,.mood-noir .fnav a:hover,.mood-noir .fnav a:focus-visible{color:var(--blue)}
+.mood-darkroom .top .navname,.mood-darkroom .top .menu,.mood-darkroom .top .nav a,.mood-darkroom .top .nav a:hover,.mood-darkroom .top .nav a:focus-visible,
+.mood-darkroom .fnav a,.mood-darkroom .fnav a:hover,.mood-darkroom .fnav a:focus-visible{color:var(--blue)}
 
 /* a photo project's pictures (gallery: in the front matter, _layouts/project.html, _includes/plate.html): rows on the
-   frame's 6 columns of 6 units. Each picture is inset half a unit from its columns' edges, so a unit-wide gutter
-   straddles each column line, and a unit separates rows. js/site.js crops each picture's height to whole units. Each picture
-   spans --cols and shows at its crop (--r, width over height), filled. A cutout is drawn at --w of its columns, can
-   shift sideways over its neighbour (--shift, a share of its own width) and casts a shadow */
-.plates{--gap:var(--u);max-width:calc(var(--frame) + 4rem);margin:calc(2 * var(--u)) auto 0;padding:0 2rem;display:grid;gap:var(--gap)}
-.plate-row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--gap) 0}
+   frame's 6 columns. At full size the gallery is the frame, 36 units wide: each picture is inset half a unit from its
+   columns' edges, so a unit-wide gutter straddles each column line, a unit separates rows, and js/site.js crops each
+   picture's height to whole units. Narrower, the whole gallery scales down as one, off the grid: the gutter (--g) is a
+   36th of the gallery's width, and pictures keep the shapes they have at full size. Each picture spans --cols and shows
+   at its crop (--r, width over height), filled. A cutout is drawn at --w of its columns, can shift sideways over its
+   neighbour (--shift, a share of its own width), lean at an angle (--tilt) and casts a shadow */
+.plates{box-sizing:content-box;max-width:var(--frame);margin:calc(2 * var(--u)) auto 0;padding:0 2rem;container-type:inline-size}
+.plate-row{--g:calc(100cqw / 36);display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+.plate-row + .plate-row{margin-top:var(--g)}
 .plate,.plate-stack{grid-column:span var(--cols)}
-.plate-stack{display:grid;gap:var(--gap)}
-/* the inset narrows smoothly from half a unit on a 760px screen to 4px on a 360px phone */
-.plate{display:block;padding-inline:clamp(.25rem,2.5vw - .3125rem,calc(var(--u) / 2));cursor:zoom-in}
+.plate-stack{display:grid;gap:var(--g)}
+.plate{display:block;padding-inline:calc(var(--g) / 2);cursor:zoom-in}
 .plate img{display:block;width:100%;height:auto;aspect-ratio:var(--r);object-fit:cover;background:var(--card)}
 .plate.cutout{position:relative;z-index:2}
-.plate.cutout img{width:var(--w,100%);margin:0 auto;object-fit:contain;background:none;translate:var(--shift,0) 0;filter:drop-shadow(0 22px 28px rgba(0,0,0,.7))}
-/* pictures come up out of the dark as they scroll into view, where the browser can tie animation to scrolling */
+.plate.cutout img{width:var(--w,100%);margin:0 auto;object-fit:contain;background:none;translate:var(--shift,0) 0;rotate:var(--tilt,0deg);filter:drop-shadow(0 calc(var(--g) * .79) var(--g) rgba(0,0,0,.7))}
+/* pictures rise into place as they scroll into view, where the browser can tie animation to scrolling. They don't
+   fade: a picture at the edge of the screen shows at full strength */
 @media (prefers-reduced-motion:no-preference){@supports (animation-timeline:view()){
 .plate img{animation:plate-in linear both;animation-timeline:view();animation-range:entry 0% entry 60%}
-@keyframes plate-in{from{opacity:0;transform:translateY(24px)}}
+@keyframes plate-in{from{transform:translateY(24px)}}
 }}
+/* EPHEMERA (mood: ephemera in a project's front matter, the body gets .mood-ephemera): the gallery's pictures lie like
+   loose bits of paper. Each leans a little (--tilt, set per picture or picked by _includes/plate.html, less for wide
+   ones) and casts a soft, close shadow, on the whole plate so it follows a cutout's outline. Pointing at one picks it up: it
+   straightens, lifts and its shadow spreads. They turn as they drop in on scrolling */
+.mood-ephemera .plate{position:relative;rotate:var(--tilt,0deg);
+  filter:drop-shadow(0 1px 1px rgba(0,0,0,.18)) drop-shadow(0 calc(var(--g) * .2) calc(var(--g) * .3) rgba(0,0,0,.2))}
+.mood-ephemera .plate.cutout img{rotate:none;filter:none}
+.mood-ephemera .plate:hover,.mood-ephemera .plate:focus-visible{z-index:3;rotate:0deg;translate:0 calc(var(--g) * -.2);
+  filter:drop-shadow(0 2px 2px rgba(0,0,0,.14)) drop-shadow(0 calc(var(--g) * .6) calc(var(--g) * .8) rgba(0,0,0,.26))}
+@media (prefers-reduced-motion:no-preference){
+.mood-ephemera .plate{transition:rotate .3s ease,translate .3s ease,filter .3s ease}
+@supports (animation-timeline:view()){
+.mood-ephemera .plate img{animation-name:ephemera-in}
+@keyframes ephemera-in{from{transform:translateY(calc(var(--g) * 1.5)) rotate(calc(var(--tilt,0deg) * 2))}}
+}}
+
 /* full screen (js/gallery.js): the whole picture, uncropped, on black */
 .lightbox{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:rgba(5,4,3,.96);color:#EDE5D6;cursor:zoom-out}
 .lightbox::backdrop{background:transparent}

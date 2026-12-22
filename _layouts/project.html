@@ -48,19 +48,21 @@ layout: default
   and shows at its crop (4x5: 4 wide, 5 tall), filled around its focus, or at its own shape. An entry with a stack
   puts pictures one above another in the same columns. A cutout (a picture on a transparent ground) is drawn at its
   width of its columns, can shift sideways over its neighbour, and casts a shadow. Each picture links to its file,
-  which js/gallery.js opens full screen
+  which js/gallery.js opens full screen. With mood: ephemera the pictures lie like loose bits of paper (see
+  _includes/plate.html and EPHEMERA in styles.css); n counts them, to vary each one's angle
 {%- endcomment -%}
 {%- if page.gallery %}
+{%- assign n = 0 %}
 <div class="plates">
   {%- for row in page.gallery %}
   <div class="plate-row">
     {%- for item in row %}
     {%- if item.stack %}
     <div class="plate-stack" style="--cols:{{ item.cols | default: 2 }};align-self:{{ item.align | default: "start" | escape }}">
-      {%- for pic in item.stack %}{% include plate.html pic=pic stacked=true %}{% endfor %}
+      {%- for pic in item.stack %}{% include plate.html pic=pic stacked=true cols=item.cols n=n %}{% assign n = n | plus: 1 %}{% endfor %}
     </div>
     {%- else %}
-    {% include plate.html pic=item %}
+    {% include plate.html pic=item n=n %}{% assign n = n | plus: 1 %}
     {%- endif %}
     {%- endfor %}
   </div>

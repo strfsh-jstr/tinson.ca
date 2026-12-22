@@ -28,6 +28,6 @@ context:
 #     h:
 #     cols:
 #     alt:
-# mood: noir
+# mood: darkroom
 ---
 New project

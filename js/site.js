@@ -380,12 +380,17 @@ const addLinkPreviews = (root = document) => {
     target.style[target.matches(MARGIN) ? "marginBottom" : "paddingBottom"] = pad > 0.5 ? pad + "px" : "";
   }));
 
-  /* a picture's height from its width and shape (--r, set from its crop; else its own), rounded to whole units */
+  /* a picture's height from its width and shape (--r, set from its crop; else its own), rounded to whole units at the
+     gallery's full size (36 units wide) and scaled down with the gallery below it, so it keeps its full-size shape */
   const plates = new ResizeObserver((entries) => entries.forEach(({ target, contentRect }) => {
     const u = gridUnit();
     const shape = parseFloat(getComputedStyle(target).getPropertyValue("--r")) ||
       (target.naturalWidth || target.width) / (target.naturalHeight || target.height) || 1;
-    const height = Math.max(1, Math.round(contentRect.width / shape / u)) * u;
+    const gallery = target.closest(".plates");
+    const style = getComputedStyle(gallery);
+    const width = gallery.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    const scale = Math.min(1, width / (36 * u));
+    const height = Math.max(1, Math.round(contentRect.width / scale / shape / u)) * u * scale;
     if (Math.abs(contentRect.height - height) > 0.5) target.style.height = height + "px";
   }));
 

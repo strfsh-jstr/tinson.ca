@@ -11,7 +11,7 @@
   document.body.appendChild(widget);
 
   const isDarkMode = () => {
-    if (document.body.classList.contains("mood-noir")) return false;
+    if (document.body.classList.contains("mood-darkroom")) return false;
     const theme = root.dataset.theme;
     return theme === "dark" || (!theme && darkScheme.matches);
   };

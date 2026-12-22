@@ -8,7 +8,8 @@ title: The Project's Full Title
 # a shorter name for the map, if the title is long (more than about 30 characters)
 shortTitle: Short Title
 
-# a year, or year and month for a finer order: 2025-03 shows as "March 2025"
+# a year, or year and month for a finer order: 2025-03 shows as "March 2025". For a span of years use an en dash,
+# 2021–2026 (a hyphen would read as a month); it's ordered by its last year
 when: 2025
 # true if it's still going: listed first, dated "2025 – ongoing"
 ongoing: false
@@ -60,7 +61,8 @@ popouts:
 #   align   start, center or end: where it sits in a row taller than it
 #   crop    the shape to show it at (4x5: 4 wide, 5 tall), and focus, the point kept in view (across, down)
 #   cutout  true for a picture on a transparent ground (.webp or .png): it casts a shadow, and with
-#           width (a share of its columns) and shift (sideways, a share of its own width) it can overlap its neighbour
+#           width (a share of its columns) and shift (sideways, a share of its own width) it can overlap its neighbour,
+#           and tilt (an angle, e.g. -6deg: minus leans it left) sets it at a slant
 # An entry with cols and a stack: list puts pictures one above another in those columns.
 # Clicking opens the whole picture with js/gallery.js, so add it to scripts. With a gallery, the image above isn't
 # repeated at the top of the page
@@ -87,8 +89,11 @@ gallery:
       width: 80%
       alt: A description for people who can't see it
 
-# noir: this project's page is set dark, after hours, whatever the site's theme
-mood: noir
+# the page's mood, one of:
+#   darkroom   set dark, after hours, whatever the site's theme
+#   ephemera   a gallery's pictures lie like loose bits of paper: each tilted a little, with a soft shadow. A picture
+#              can set its own tilt (an angle)
+mood: darkroom
 ---
 The write-up: a paragraph or two, in Markdown. It appears in the project lists and on the project's own page,
 and its first paragraph is the page's description in search results.
