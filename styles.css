@@ -450,10 +450,17 @@ top:calc(-1 * var(--u) - 3px);height:7px;pointer-events:none;background:linear-g
 /* MOODY PAGES  a project with mood: darkroom in its front matter (the body gets .mood-darkroom): the same page as any
    project's, set after hours whatever the site's theme. Warm near-black from header to footer, candle cream for text,
    brass for links, burnt ochre for the header's name and links, ember for dates and tags, and faint film grain over everything. For photo projects whose
-   pictures want a dark room */
+   pictures want a dark room. The ground is an old master's: a warm near-black that glows faintly down the middle of the page,
+   as if lit from in front; the outer thirds are the plain black. The glow runs across the width, so the header and the open menu,
+   which span the width too, take the same ground and sit seamlessly on it. No photocopy scan here, only the grain */
 :root:has(body.mood-darkroom){color-scheme:dark}
-body.mood-darkroom{--bg:#0D0B09;--ink:#EDE5D6;--mute:#A0937F;--graphite:#5A5145;
---rule:var(--card);--card:#17140F;--kraft:#2B261F;--blue:#D2A968;--red:#E35D4F}
+body.mood-darkroom{--bg:#0D0B09;--glow:#1A1815;--ink:#EDE5D6;--mute:#A0937F;--graphite:#5A5145;
+--rule:var(--card);--card:#17140F;--kraft:#2B261F;--blue:#D2A968;--red:#E35D4F;
+--ground:linear-gradient(90deg,var(--bg) 28%,color-mix(in srgb,var(--glow) 30%,var(--bg)) 38%,color-mix(in srgb,var(--glow) 80%,var(--bg)) 46%,var(--glow) 50%,color-mix(in srgb,var(--glow) 80%,var(--bg)) 54%,color-mix(in srgb,var(--glow) 30%,var(--bg)) 62%,var(--bg) 72%)}
+body.mood-darkroom,.mood-darkroom .top{background:var(--bg) var(--ground)}
+@media (max-width:60em){.mood-darkroom .nav{background:var(--bg) var(--ground)}}
+body.mood-darkroom::before{content:none}
+.mood-darkroom .top::before{background:var(--grain);mix-blend-mode:overlay;opacity:.05;filter:none}
 .mood-darkroom .fin{--rc:var(--rule)}
 .mood-darkroom ::selection{color:#0D0B09;background:#D2A968}
 /* the header and footer links match the project's brass-coloured external link */
